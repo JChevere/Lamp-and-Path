@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lamp and Path</title>
+<meta name="claude:search" content="A turn-based Bible stealth puzzle game. The player guides David step by step along paths through King Saul's camp at night, from 1 Samuel 26, slipping behind guards, hiding in brush and throwing stones. It looks like a small 3D tabletop diorama with low-poly figures, tents, trees and cliffs, in desert, mountain, meadow and camp, set out in an opened game box on a wooden floor. The board can be zoomed and turned. Twenty-eight levels, three lamps to light on each, with goal cards, playable help cards and collectable Scripture story cards. Also: Christian game, board-style puzzle, node path puzzle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff3e2;--soft:#dccbdc;--deep:#241b40;--panel:#33264f;--lamp:#ffcb6b;--line:#6d5588}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#2a1a2c;color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+p{margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ico{width:46px;padding:0!important;display:grid;place-items:center}.ico svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round}.ico .no{display:none}.ico[aria-pressed=false]{color:#a58fb8}.ico[aria-pressed=false] .no{display:inline;stroke:#ff8f8f;stroke-width:2.300}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(#1d1230f2,#1d1230b0 9%,#1d123000 20%,#1d123000 70%,#1d1230d9 88%),radial-gradient(ellipse 100% 70% at 50% 45%,#0000 45%,#160c2c8c)}
+#cam{position:fixed;right:12px;top:64px;display:flex;gap:8px}#cam button{width:46px;height:46px;border-radius:50%;background:#33264fe0;box-shadow:inset 0 0 0 1px #ffffff2e;display:grid;place-items:center}#cam svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+header{position:fixed;inset:0 0 auto;padding:12px 12px 0 18px;display:flex;align-items:flex-start;gap:8px;pointer-events:none}
+header>div{flex:1}header h2{font-size:23px}header p{color:var(--soft)}
+header button,footer .tools button{pointer-events:auto;padding:0 12px;border-radius:12px;background:var(--panel);font-weight:500}
+footer{position:fixed;inset:auto 0 0;padding:0 14px 14px;pointer-events:none;display:grid;gap:10px;justify-items:center}
+#tip{max-width:34em;text-align:center;text-wrap:balance;text-shadow:0 1px 8px var(--deep)}
+#goals{display:flex;gap:18px;list-style:none;margin:0;padding:0;font-size:15px;line-height:1.2;color:var(--soft);justify-content:center}
+#goals li,.lamps span{display:flex;align-items:center;gap:6px}
+svg.l{width:26px;height:20px;flex:none;fill:#8f7799}svg.l .f{fill:none}.on svg.l{fill:#e39a63}.on svg.l .f{fill:var(--lamp)}.on{color:var(--ink)}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,440px)}footer .tools button{padding:0 4px}#b-hand{background:#b8384c!important}
+.sheet{position:fixed;inset:0;display:grid;place-items:end center;padding:16px;overflow:auto;touch-action:pan-y}
+.sheet>section{width:min(100%,440px);background:var(--panel);border-radius:22px;padding:24px;display:grid;gap:14px;box-shadow:0 18px 50px #150e2a99}
+.sheet h2{font-size:32px}
+.big{background:var(--lamp);color:#2c1b2e;border-radius:14px;padding:0 20px;font-weight:700;font-size:18px;min-height:52px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row button{border:1.5px solid var(--line);border-radius:14px}
+blockquote{margin:0;font:19px/1.4 Marcellus,Georgia,serif}cite{display:block;font:15px "Alegreya Sans",sans-serif;color:var(--soft);margin-top:6px}
+.lamps{display:grid;gap:8px}
+#title{place-items:stretch;padding:0;background:linear-gradient(#241b40 6%,#241b4000 46%,#241b4000 62%,#241b40e6)}
+#title>div{display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:max(6vh,24px) 20px 26px;min-height:100%}
+#title h1{font-size:clamp(44px,13vw,76px)}#title header{all:unset;display:grid;gap:8px}
+#title nav{display:grid;gap:8px;width:min(100%,340px)}
+#levels{place-items:start center;background:var(--deep)}
+#levels>div{width:min(100%,620px);display:grid;gap:14px;padding-bottom:24px}
+#levels .top{display:flex;justify-content:space-between;align-items:center}#levels h2{font-size:32px}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px}
+#list{display:grid;gap:22px}#list section{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}#list section>h3.part{font-size:19px;color:var(--ink)}#list section>h3.part:not(:nth-child(2)){margin-top:10px}#list h3{grid-column:1/-1;font-size:23px;color:var(--lamp)}#list h3 small{font:15px "Alegreya Sans",sans-serif;color:var(--soft);display:block;margin-top:4px}
+#list button{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);border-radius:14px;padding:10px 14px;min-height:62px}
+#list b{font:24px Marcellus,serif;width:1.3em;color:var(--lamp)}#list span{flex:1;line-height:1.2}#list i{display:flex}#list svg.l{width:22px}
+.note{color:var(--soft);font-size:15px}
+#load{position:fixed;inset:auto 0 45%;text-align:center}
+/* Cards: linen stock, a coloured edge for each suit, and an arched window for the picture. */
+.card{--c:#d8923a;--w:150px;width:var(--w);aspect-ratio:5/7;flex:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(var(--w)*.045);padding:calc(var(--w)*.06);text-align:center;color:#2c1d35;border:calc(var(--w)*.045) solid var(--c);border-radius:calc(var(--w)*.085);box-shadow:0 6px 16px #120a2080,inset 0 0 0 1px #ffffff80;
+background:repeating-linear-gradient(0deg,#00000009 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,#00000009 0 1px,#0000 1px 3px),#f5e8d2;font-size:max(13px,calc(var(--w)*.088));line-height:1.18}
+.card h3{font-size:max(14px,calc(var(--w)*.115));color:#2c1d35}.card .win{width:78%;flex:1;min-height:0;border-radius:50% 50% 8% 8%/42% 42% 6% 6%;background:color-mix(in srgb,var(--c) 26%,#f5e8d2);box-shadow:inset 0 0 0 2px var(--c);display:grid;place-items:center;overflow:hidden}
+.card .win svg{width:76%;fill:none;stroke:#2c1d35;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.card .win svg .fill{fill:var(--c)}.card .win img{width:100%;height:100%;object-fit:cover}
+.card small{font-size:13px;color:#6d5468}
+.goal{--c:#d8923a}.help{--c:#b8384c}.story{--c:#1f8f88}.piece{--c:#6d4fb8}.piece.s{--c:#b8323f}.piece.p{--c:#d98a22}.piece.l{--c:#d9742a}.piece.b{--c:#7d5236}.piece.lamb{--c:#6f9a45}.piece.a{--c:#2f8a5a}.piece.g{--c:#8a2233}
+.back{background:repeating-linear-gradient(45deg,#ffffff12 0 6px,#0000 6px 12px),#43295c;border-color:#e0a94e;color:#e9d3ff}.back svg.l{width:42%;height:auto;margin:auto;fill:#e0a94e}.back svg.l .f{fill:#ffe9a8}
+.seal{position:absolute;top:calc(var(--w)*-.13);right:calc(var(--w)*-.06);width:calc(var(--w)*.34);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#e9dac2;border:2px dashed #a68d92}.seal svg.l{width:66%;height:auto;fill:#c5b1b0}
+.lit .seal{background:#4a2c66;border:2px solid #ffcb6b;box-shadow:0 0 16px #ffcb6b99}.lit .seal svg.l{fill:#e39a63}.lit .seal svg.l .f{fill:#ffcb6b}
+.fan{display:flex;justify-content:center;padding:14px 0 10px}.fan .card{--w:min(29.5vw,142px);margin-inline:1px}#won .fan .card{--w:min(26.5vw,126px)}#won .fan{margin-inline:-12px}.fan .card:nth-child(1){transform:rotate(-6deg) translateY(6px)}.fan .card:nth-child(2){z-index:1}.fan .card:nth-child(3){transform:rotate(6deg) translateY(6px)}
+.dealt .card{animation:deal .45s cubic-bezier(.2,.9,.3,1) backwards}.dealt .card:nth-child(2){animation-delay:.09s}.dealt .card:nth-child(3){animation-delay:.18s}@keyframes deal{from{transform:translateY(70vh) rotate(24deg)}}
+#won .lit .seal{animation:seal .4s .5s cubic-bezier(.2,1.8,.4,1) backwards}#won .lit:nth-child(2) .seal{animation-delay:.7s}#won .lit:nth-child(3) .seal{animation-delay:.9s}@keyframes seal{from{transform:scale(2.4);opacity:0}}
+.long{width:100%;aspect-ratio:auto;flex-direction:row;text-align:left;gap:14px;padding:10px;font-size:16px;line-height:1.3}.long .win{flex:none;width:92px;height:118px}.long h3{font-size:19px;margin-bottom:4px}.long blockquote{font-size:17px;line-height:1.3}.long cite{color:#6d5468}
+.sheet>.open{width:min(100%,460px);background:none;box-shadow:none;padding:0;display:grid;gap:12px;align-self:center}
+#deal .long:has(+#d-more:not([hidden])),#d-more{font-size:15px;line-height:1.24}#deal .long:has(+#d-more:not([hidden])) .win,#d-more .win{width:74px;height:92px}
+#deal,#hand,#one{background:#160c2cb3;place-items:center}#deal h2,#hand h2{text-align:center}#deal h2{justify-self:center;background:#43295c;border:2px solid #e0a94e;border-radius:8px;padding:9px 22px;font-size:24px}
+#hand .fan{display:grid;grid-template-columns:auto auto;gap:14px}#hand .fan .card{transform:none}#hand .fan .card{--w:min(38vw,164px,25vh);margin-inline:0;aspect-ratio:auto;min-height:calc(var(--w)*1.34);padding-inline:3px;cursor:pointer;transition:transform .2s}#hand .fan .card.pick{transform:translateY(-6px) scale(1.05);z-index:3;box-shadow:0 0 0 3px #ffcb6b,0 12px 26px #120a20}#hand p{text-align:center;text-wrap:balance}
+#deck{place-items:start center;background:var(--deep)}#deck>div{width:min(100%,720px);display:grid;gap:14px;padding-bottom:28px}#deck .top{display:flex;justify-content:space-between;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;justify-items:center}.grid .card{--w:158px;min-height:0}
+#one .card{--w:min(84vw,340px);aspect-ratio:auto;min-height:calc(var(--w)*1.36);font-size:18px;line-height:1.35;gap:12px}#one .win{flex:none;height:calc(var(--w)*.62)}
+.wide{border:1.5px solid var(--line);border-radius:14px;padding:0 16px}.out{text-decoration:line-through;opacity:.7}
+#goals{pointer-events:auto;cursor:pointer}#goals.found li:first-child{color:#ffe3a1;animation:found .7s cubic-bezier(.2,1.8,.4,1)}@keyframes found{from{transform:scale(1.35)}}
+@media(max-height:560px){#tip{display:none}}
+.sets{display:grid;gap:8px}.sets button{display:grid;grid-template-columns:132px 1fr;column-gap:14px;gap:2px 14px;align-content:center;text-align:left;padding:10px;border:2px solid var(--line);border-radius:16px}.sets button[aria-checked=true]{border-color:var(--lamp);background:#ffffff14}.sets b{font:20px/1.15 Marcellus,serif}.sets small{color:var(--soft);font-size:15px;line-height:1.25}.sets .shots{grid-row:1/3}.sets b{align-self:end}.shots.one img{width:100%!important;margin:0!important;grid-column:1/-1}.shots{display:grid;grid-template-columns:repeat(3,1fr);background:#6d5a86;border-radius:10px;overflow:hidden}.shots img{width:142%;margin-left:-21%;display:block}.shots:empty{aspect-ratio:2}
+.line{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 16px;border:1.5px solid var(--line);border-radius:14px}.line em{font-style:normal;font-weight:700;color:var(--soft)}.line[aria-checked=true] em{color:var(--lamp)}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Game board. Swipe, tap a place beside David, or use the arrow keys. Pinch, or press plus and minus, to zoom. Press V to change the angle."></canvas>
+<div id="shade"></div>
+<p id="load">Lighting the lamps…</p>
+
+<header id="bar" hidden>
+  <div><h2 id="name"></h2><p id="count"></p></div>
+  <button class="ico" id="b-set" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.800v3M12 18.200v3M2.800 12h3M18.200 12h3M5.500 5.500l2.100 2.100M16.400 16.400l2.100 2.100M5.500 18.500l2.100-2.100M16.400 7.600l2.100-2.100"/><circle cx="12" cy="12" r="6.400"/></svg></button>
+  <button id="b-levels">Levels</button>
+</header>
+<div id="cam" hidden>
+  <button id="b-turn" aria-label="Change angle"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.800 3.200v4.300h-4.300"/></svg></button>
+  <button id="b-in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="b-out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+</div>
+<footer id="foot" hidden>
+  <p id="tip" role="status"></p>
+  <ul id="goals" title="Show the goal cards"></ul>
+  <div class="tools"><button id="b-again">Restart</button><button id="b-hint">Hint</button><button id="b-hand">Cards</button></div>
+</footer>
+
+<div class="sheet" id="title"><div>
+  <header><h1>Lamp and Path</h1><p>The story of David</p></header>
+  <nav><button class="big" id="b-play">Play</button><button id="b-pick">Choose a level</button><button id="b-set2">Settings</button>
+  <p class="note">The quoted verses are Scripture (King James Version). The puzzles, and the guards who are still awake, are imagined for the game.</p></nav>
+</div></div>
+
+<div class="sheet" id="settings" hidden><section>
+  <h2>Settings</h2>
+  <div class="sets" role="radiogroup" aria-label="Pieces">
+    <button role="radio" id="set-story"><span class="shots"></span><b>Story figures</b><small>David and the people of the story</small></button>
+    <button role="radio" id="set-classic"><span class="shots"></span><b>Classic wood</b><small>Turned pawns and wooden animals</small></button>
+    <button role="radio" id="set-folk"><span class="shots one"><img alt="" src="folk-thumb.jpg"></span><b>Folk carved</b><small>Painted wooden heads, carved by hand</small></button>
+  </div>
+  <button class="line" role="switch" id="b-music"><span>Music</span><em></em></button>
+  <button class="line" role="switch" id="b-sound"><span>Sound effects</span><em></em></button>
+  <button class="big" id="b-done">Done</button>
+</section></div>
+
+<div class="sheet" id="levels" hidden><div>
+  <div class="top"><h2>Levels</h2><button id="b-close">Close</button></div>
+  <p class="note">Each level has three lamps. You can light them on separate tries.</p>
+  <button class="wide" id="b-deck"></button>
+  <div id="list"></div>
+</div></div>
+
+<div class="sheet" id="lost" hidden><section>
+  <h2 id="l-title">You were seen</h2><p id="why"></p>
+  <button class="big" id="b-back">Play the Restored card</button><button id="b-retry">Start the level again</button>
+</section></div>
+
+<div class="sheet" id="won" hidden><section>
+  <h2 id="w-title"></h2>
+  <div class="fan" id="w-cards"></div>
+  <div class="card long story"><div class="win" id="w-art"></div><div><blockquote id="w-verse"></blockquote><cite id="w-ref"></cite></div></div>
+  <p id="w-story"></p>
+  <button class="big" id="b-next"></button>
+  <div class="row"><button id="b-replay">Play again</button><button id="b-all">Levels</button></div>
+</section></div>
+
+<div class="sheet" id="deal" hidden><div class="open">
+  <h2 id="d-name"></h2>
+  <div class="fan dealt" id="d-cards"></div>
+  <div class="card long piece" id="d-lesson"></div>
+  <div class="card long piece" id="d-more" hidden></div>
+  <button class="big" id="b-begin">Begin</button>
+</div></div>
+
+<div class="sheet" id="hand" hidden><div class="open">
+  <h2>Your help cards</h2>
+  <div class="fan dealt" id="h-cards"></div>
+  <p id="h-note"></p>
+  <button class="big" id="b-use"></button><button class="wide" id="b-keep">Keep them</button>
+</div></div>
+
+<div class="sheet" id="deck" hidden><div>
+  <div class="top"><h2>Your cards</h2><button id="b-shut">Close</button></div>
+  <h3>Story cards</h3><p class="note" id="k-note"></p><div class="grid" id="k-story"></div>
+  <h3>The pieces</h3><div class="grid" id="k-piece"></div>
+  <h3>Help cards</h3><div class="grid" id="k-help"></div>
+</div></div>
+
+<div class="sheet" id="one" hidden><div class="open" id="o-in"></div></div>
+
+<script src="three.min.js"></script>
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="classic.js"></script>
+<script src="parts.js"></script>
+<script src="folk.js"></script>
+<script src="kingdavid.js"></script>
+<script src="pieces.js"></script>
+<script src="cards.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

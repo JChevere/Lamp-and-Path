@@ -1,0 +1,28 @@
+{
+  "character": "King David",
+  "reference": "references/King-David-original.png",
+  "dimensions_are_estimates": true,
+  "tile_width": 1.0,
+  "base_diameter": 0.6,
+  "total_height": 1.6,
+  "base_and_rings_height": 0.7,
+  "head_and_crown_height": 0.9,
+  "closed_bottom_required": true,
+  "watertight_components_required": true,
+  "validation_rotations_degrees": [
+    0,
+    90,
+    180
+  ],
+  "reference_views": [
+    "front",
+    "left profile",
+    "back",
+    "three-quarter"
+  ],
+  "missing_views": [
+    "right",
+    "top",
+    "bottom"
+  ]
+}

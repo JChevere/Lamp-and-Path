@@ -1,0 +1,18 @@
+// Solid carved pawns. Each is modelled in the round from Jorge's character sheets; the wood below is plain colour and grain, and all light on it is the game's own.
+const Pawns = (() => {
+  const T = THREE, bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const tex = (u, srgb) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { const t = new T.Texture(i); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; ok(t); }; i.onerror = no; i.src = u; });
+  const woods = async (W, tint = 1) => { const M = []; for (const w of W) M.push(new T.MeshStandardMaterial({ map: await tex(w.map, true), bumpMap: await tex(w.bump), bumpScale: 1.1, vertexColors: true, color: new T.Color(tint, tint, tint), roughness: .52, envMapIntensity: .85 })); M.push(new T.MeshStandardMaterial({ color: '#3a1f12', roughness: .8 })); return M; };
+  function solid(d, M) {
+    const v = new Uint16Array(bytes(d.v).buffer), I = new Uint16Array(bytes(d.i).buffer), S = bytes(d.s), m = bytes(d.m), K = bytes(d.k), n = I.length, at = new Map(), F = new Float32Array(n), p = (i, a) => v[i * 3 + a] / 20000 - 1, g = new T.Group();
+    for (let f = 0; f < n; f += 3) { const [a, b, c] = [I[f], I[f + 1], I[f + 2]], u = [0, 1, 2].map(k => p(b, k) - p(a, k)), w = [0, 1, 2].map(k => p(c, k) - p(a, k)); F[f] = u[1] * w[2] - u[2] * w[1]; F[f + 1] = u[2] * w[0] - u[0] * w[2]; F[f + 2] = u[0] * w[1] - u[1] * w[0]; for (const i of [a, b, c]) at.has(i) ? at.get(i).push(f) : at.set(i, [f]); }
+    for (let k = 0; k < M.length; k++) { const P = [], N = [], U = [], C = [];
+      for (let f = 0; f < n; f += 3) { const x = F[f], y = F[f + 1], z = F[f + 2], l = Math.hypot(x, y, z) || 1, round = K[f / 3], up = Math.abs(y / l) > .75, side = Math.abs(x) > Math.abs(z); let a0; const gold = m[f / 3] === 4; if ((gold && up ? 5 : m[f / 3]) !== k) continue; // the crown's paint is fitted: one picture for its sides, one for what is seen from above
+        for (let j = 0; j < 3; j++) { const i = I[f + j], X = p(i, 0), Y = p(i, 1), Z = p(i, 2); P.push(X, Y, Z); let a = 0, b = 0, c = 0; for (const h of at.get(i)) { const L = Math.hypot(F[h], F[h + 1], F[h + 2]) || 1; if ((F[h] * x + F[h + 1] * y + F[h + 2] * z) / l / L > .76) { a += F[h]; b += F[h + 1]; c += F[h + 2]; } } const q = Math.hypot(a, b, c) || 1; N.push(a / q, b / q, c / q); // broad flats keep their own light; only the sanded edge between them is soft
+          if (gold && up) U.push(X / .64 + .5, .5 - Z / .64); else if (gold) { let t = Math.atan2(X, Z); if (j === 0) a0 = t; else { if (t - a0 > 3.1416) t -= 6.28319; if (a0 - t > 3.1416) t += 6.28319; } U.push(t / 6.28319 + .5, (Y - 1.25070) / .36056); } else if (up && round < 2) U.push(X * 1.6, Z * 1.6); else if (round) { let t = Math.atan2(X, Z); if (j === 0) a0 = t; else { if (t - a0 > 3.1416) t -= 6.28319; if (a0 - t > 3.1416) t += 6.28319; } U.push(t / 6.28319 * 3, round > 1 ? (Y - d.r[round - 2][0]) / (d.r[round - 2][1] - d.r[round - 2][0]) : Y * 1.6); } else U.push((side ? Z : X) * 1.6 + .3, Y * 1.6);
+          const s = S[i] / 200; C.push(s, s ** 1.12, s ** 1.25); } }
+      if (!P.length) continue; const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); G.setAttribute('color', new T.Float32BufferAttribute(C, 3)); const o = new T.Mesh(G, M[k]); o.castShadow = o.receiveShadow = true; g.add(o); }
+    return g;
+  }
+  return { woods, solid };
+})();
