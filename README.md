@@ -61,7 +61,7 @@ Guard colours tell the player how each guard behaves, so keep them: **red** stan
 
 ## Before the game earns any money
 
-- [ ] Replace `music.mp3`. The current track, "Harps in the Shadows", was made on Suno without a paid plan and is a placeholder for free, non-commercial play only. Make a new track while on a paid Suno plan, save it under the same file name, and keep a record of the plan and date.
+- [ ] Replace `music.mp3`. The current track, "Harps in the Shadows", was made on Suno without a paid plan and is a placeholder for free, non-commercial play only. Subscribing later does not cover this older track. Make a new one and download it while on a paid Suno plan, save it under the same file name, and keep a record of the plan and date.
 
 ## Checks before a change goes in
 
