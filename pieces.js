@@ -143,7 +143,7 @@ const Pieces = (() => {
     for (const k in lf) g.add(sheet(lf[k], k, .13)); return sway(bake(g));
   }
   // The breeze: everything in this group leans a little, more the higher it stands. Each plant keeps its own time.
-  const wind = { value: 0 }, lean = { on: false }; // lean: a slow phone skips the mist
+  const wind = { value: 0 }, lean = { on: false }; // lean: a slow phone draws only half of the mist
   function sway(g) {
     const m = mats.sway ||= (() => { const q = facetMat().clone(); q.onBeforeCompile = s => { s.uniforms.wind = wind; s.vertexShader = 'uniform float wind;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat hh = max(0., position.y), ph = floor(position.x * .8) + position.z * .7; hh = hh * hh / (hh + .35) * .055; transformed.x += hh * (sin(wind * 1.3 + ph) + .5 * sin(wind * 2.9 + ph * 2. + position.x * 3.)); transformed.z += hh * .6 * sin(wind * 1.7 + ph * 1.3);'); }; return q; })();
     g.traverse(o => { if (o.isMesh && o.material === facetMat()) o.material = m; }); return g;
@@ -168,12 +168,10 @@ const Pieces = (() => {
       loft([[.51, .115, .115], [.56, .165, .165], [.6, .235, .235]], 12, dim), loft([[.6, .262, .262], [.65, .262, .262], [.662, .248, .248]], 12, stone, {}, .06));
     const lamp = oilLamp(); lamp.position.y = .66; lamp.rotation.y = -.62; lamp.scale.setScalar(1.12); kit.add(lamp); g.add(bake(kit));
     const fire = new T.Group(), f = flame(.42, .078, 6, ['#ff8a1f', '#ff9d28', '#ffb436', '#ffca4b', '#ffdf74', '#fff3b8']); fire.add(f); fire.position.set(Math.cos(.62) * .362, .885, Math.sin(.62) * .362); g.add(fire);
-    const dust = motes(9, true); g.add(dust);
     const add = o => ({ map: halo(), transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, opacity: o });
     const pool = new T.Mesh(new T.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2), new T.MeshBasicMaterial(add(.22))), air = new T.Sprite(new T.SpriteMaterial(add(.34))); pool.position.y = .03; air.position.copy(fire.position); air.position.y += .16; air.scale.set(1.05, 1.05, 1); g.add(pool, air);
     const light = new T.PointLight('#ffc062', 5.5, 5, 1.5); light.position.set(fire.position.x, 1.5, fire.position.z + .1); g.add(light);
     g.userData = { light, joy: 0, tick(u) { // a small steady flame; it leaps up when David arrives
-      for (let i = 0; i < 9; i++) { const k = (u * .13 + i / 9) % 1, a = i * 2.4 + u * .35, q = .2 + .22 * Math.sin(i * 1.7) ** 2; dust.userData.set(i, fire.position.x + Math.sin(a) * q, 1 + k * 1.05, fire.position.z + Math.cos(a) * q, .075, 1, .8, .4, Math.sin(k * Math.PI) * .75); } dust.userData.done();
       const k = u * 4.3, j = g.userData.joy *= .985, b = 1 + Math.sin(u * 6.1) * .05 + Math.sin(u * 13.7) * .03; f.scale.set((1 + Math.sin(k * 1.4) * .06) * (1 + j * .5), (1 + Math.sin(k) * .09 + Math.sin(k * 2.2) * .04) * (1 + j * 1.1), (1 + Math.cos(k * 1.2) * .06) * (1 + j * .5)); f.rotation.set(Math.sin(k * .4) * .06, Math.sin(k * .2) * .5, Math.cos(k * .37) * .07); light.intensity = 5.5 * b * (1 + j * .6); air.material.opacity = .34 * b * (1 + j * .7); pool.material.opacity = .22 * b * (1 + j); } };
     return g;
   }
@@ -1087,21 +1085,14 @@ return g;
     const rx = o / 2 + 1.35; cardAt(rx, zc + 1.5, .3, '#7c5bd0', 0); cardAt(rx + .25, zc + 1.7, -.12, '#b8323f', 1); cardAt(rx + .1, zc + 1.6, .1, '#1fa39a', 2);
     const j = lpJug(); j.position.set(-rx - .4, FLOOR + .2, zc + 2); j.rotation.set(0, .4, 1.45); g.add(j); cardAt(-rx - .1, zc - 1.6, -.35, '#e0912f', 0);
   }
-  // The air over the board: slow banks of mist, and little light bugs that wander and blink.
+  // The air over the board: slow banks of mist, thin over the land and thick round its foot, like cloud under a hill.
   const MIST = { desert: ['#e8b48c', .15], mountain: ['#b9c4f2', .3], grass: ['#b4dcc4', .22], camp: ['#d9a99a', .17], hills: ['#fffbe0', .13], barley: ['#ffe9b0', .15], wadi: ['#e59a86', .22], dusk: ['#f0b98f', .24], village: ['#b9a4d8', .2], palace: ['#ffb98a', .13], elah: ['#ffe6b8', .2], coast: ['#dff2f0', .2] };
   function air(g, live, w, zc, land, idx) {
     const q = rnd(idx * 71 + 9), [c, o0] = MIST[land], half = w / 2, all = [];
-    for (let i = 0; i < 9; i++) { const low = i > 5, m = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: mats.mistMap ||= puffMapWhite(), color: low ? '#8d7bc0' : c, transparent: true, depthWrite: false, opacity: 0 })), s = low ? 5 + q() * 2 : 2.8 + q() * 1.6; m.scale.set(s * 1.5, 1, s); m.position.y = low ? FLOOR + .12 + i * .03 : .16 + i * .07; m.rotation.y = q() * 6; m.renderOrder = 4; g.add(m); all.push([m, q(), low ? half + 1.5 + q() * 1.2 : (q() - .5) * (w - 2.6), .008 + q() * .008, low, i]); }
-    const day = LAND[land].day, n = { grass: 30, mountain: 18, camp: 16, desert: 14, dusk: 30, wadi: 16, hills: 12, barley: 14, village: 20, palace: 0, elah: 14, coast: 10 }[land], bugs = motes(Math.max(1, n), true), B = Array.from({ length: n }, () => [(q() - .5) * (w + .8), .35 + q() * 1.3, (q() - .5) * (w + .8) + zc, q() * 6.28, .5 + q() * .7, q()]); g.add(bugs);
-    // By day, butterflies: two bent wings each, all in one mesh.
-    const nb = day ? 9 : 0, wings = new Float32Array(nb * 36), wc = new Float32Array(nb * 36), fly = Array.from({ length: nb }, () => [(q() - .5) * (w - 1.6), .45 + q() * .7, (q() - .5) * (w - 1.6) + zc, q() * 6.28, .5 + q() * .5]); let bf;
-    if (nb) { const G = new T.BufferGeometry(); fly.forEach((_, i) => { const a = new T.Color(['#ff8a3c', '#fff1c9', '#7fb8ff', '#ffd23f'][i % 4]), b = a.clone().multiplyScalar(.62); for (let k = 0; k < 12; k++) (k % 6 > 2 ? b : a).toArray(wc, (i * 12 + k) * 3); }); G.setAttribute('position', new T.BufferAttribute(wings, 3).setUsage(T.DynamicDrawUsage)); G.setAttribute('color', new T.BufferAttribute(wc, 3)); bf = new T.Mesh(G, mats.wing ||= new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })); bf.frustumCulled = false; g.add(bf); }
+    for (let i = 0; i < 18; i++) { const low = i > 5, side = i % 4, m = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: mats.mistMap ||= puffMapWhite(), color: low ? '#a596d6' : c, transparent: true, depthWrite: false, opacity: 0 })), s = low ? 3.6 + q() * 2 : 2.8 + q() * 1.6; m.scale.set(s * (low && side % 2 ? .8 : 1.6), 1, s * (low && side % 2 ? 1.6 : 1)); m.position.y = low ? FLOOR + .1 + (i % 6) * .16 : .16 + i * .07; m.rotation.y = low ? 0 : q() * 6; m.renderOrder = 4; g.add(m); all.push([m, q(), low ? half + 1.15 + q() * .7 : (q() - .5) * (w - 2.6), .007 + q() * .006, low, i]); }
     const o = { userData: { tick(u) {
-      if (nb) { fly.forEach(([x, y, z, p, v], i) => { const t = u * v, X = k => x + Math.sin(k * .8 + p) * .9 + Math.sin(k * 2.3 + p) * .18, Zz = k => z + Math.cos(k * .6 + p * 2) * .9 + Math.cos(k * 1.9) * .2, cx = X(t), cz = Zz(t), h = Math.atan2(X(t + .05) - cx, Zz(t + .05) - cz), cy = y + Math.sin(t * 2.2 + p) * .16 + Math.sin(u * 9 + i) * .025, f = Math.sin(u * 15 * v + p) * .95 + .25, c = Math.cos(h), s = Math.sin(h); let j = i * 36;
-        for (const d of [-1, 1]) for (const [a, b] of [[[.075, .05], [.07, -.012]], [[.055, -.015], [.035, -.06]]]) for (const [l, e] of [[0, a === undefined ? 0 : .01], a, b]) { const lx = d * l * Math.cos(f), ly = l * Math.sin(f); wings[j++] = cx + (lx * c + e * s) * 1.25; wings[j++] = cy + ly * 1.25; wings[j++] = cz + (-lx * s + e * c) * 1.25; } }); bf.geometry.attributes.position.needsUpdate = true; }
       wind.value = u;
-      for (const [m, f, off, sp, low, i] of all) { m.visible = !lean.on; if (lean.on) continue; const k = (f + u * sp) % 1, x = (k - .5) * (low ? w + 6 : w - 2.4); m.position.x = low && i % 2 ? (off + .4) * (i % 4 < 2 ? 1 : -1) : x; m.position.z = zc + (low ? (i % 2 ? x * .8 : off) : off); m.material.opacity = (low ? .16 : o0) * Math.sin(k * Math.PI) ** .8; m.rotation.y += .0004; }
-      B.forEach(([x, y, z, p, v, h], i) => { const t = u * v, on = Math.max(0, Math.sin(u * (.9 + v * .7) + p * 3)) ** .7, a = .12 + .88 * on; bugs.userData.set(i, x + Math.sin(t * .7 + p) * .55 + Math.sin(t * 1.9 + p * 2) * .16, y + Math.sin(t * 1.1 + p * 3) * .24 + Math.sin(t * 3.1) * .05, z + Math.cos(t * .6 + p * 1.7) * .55 + Math.sin(t * 1.6 + p) * .15, day ? .1 : .3 + h * .16, .82 + h * .18, 1 - h * .12, day ? .75 : .38, day ? a * .6 : a); }); bugs.userData.done();
+      for (const [m, f, off, sp, low, i] of all) { m.visible = !lean.on || low && i % 2 === 0; if (!m.visible) continue; const k = (f + u * sp) % 1, x = (k - .5) * (low ? w + 4 : w - 2.4), side = i % 4; if (low) { m.position.x = side % 2 ? off * (side > 1 ? 1 : -1) : x; m.position.z = zc + (side % 2 ? x : off * (side ? -1 : 1)); } else { m.position.x = x; m.position.z = zc + off; m.rotation.y += .0004; } m.material.opacity = (low ? .5 : o0 * 1.35) * Math.sin(k * Math.PI) ** .8; }
     } } }; o.userData.tick(idx * 7 + 3); live.push(o);
   }
   const puffMapWhite = () => { const m = puffMap(); m.colorSpace = T.NoColorSpace; return m; };

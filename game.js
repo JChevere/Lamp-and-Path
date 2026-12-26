@@ -44,7 +44,7 @@
   try { R = new T.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true }); }
   catch { $('load').textContent = 'This game needs 3D graphics (WebGL), which this browser has turned off.'; throw new Error('no webgl'); }
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
+  const lens = Lens(R); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 1, 120);
   const air = new T.HemisphereLight('#b9a8ff', '#6d3f55', .95); scene.add(air);
   { // a soft window for the polished stone and brass to reflect
@@ -463,7 +463,7 @@
   function frame(time) {
     requestAnimationFrame(frame);
     if (document.hidden || mode === 'levels' || mode === 'deck') return;
-    // If a phone can't keep up, draw a little less sharply, then without the mist, rather than stutter.
+    // If a phone can't keep up, draw a little less sharply, then without the lens and with less mist, rather than stutter.
     if (time - last < 250 && mode === 'play') { slow = slow * .97 + (time - last) * .03; if (++since > 110 && slow > 25 && gear < 3) { gear++; since = 0; slow = 17; if (gear < 3) { R.setPixelRatio(Math.min(devicePixelRatio || 1, gear === 1 ? 1.6 : 1.25)); R.setSize(innerWidth, innerHeight, false); Pieces.px.value = R.domElement.height / 2 / Math.tan(Math.PI / 15); } else Pieces.lean.on = true; } }
     for (const t of [...tweens]) { const k = Math.min(1, (time - t.t0) / t.dur); if (k < 0) continue; t.fn(k); if (k >= 1) { tweens.splice(tweens.indexOf(t), 1); t.end?.(); } }
     if (goal && !calm) { ease3(Math.min(.999, 1 - Math.exp(-Math.min(.1, (time - last) / 1000) * 5.5))); } last = time;
@@ -482,7 +482,7 @@
     if (shake > .01) { shake *= .9; cam.position.y += Math.sin(time * .09) * shake * .16; cam.position.x += Math.sin(time * .07) * shake * .1; }
     R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = tweens.length > 0 || beat++ % 5 === 0; // shadows are redrawn every frame only while a piece moves
     if (me) { KingDavid.move(me, time, calm); men.forEach((o, i) => KingDavid.move(o, time, calm || s.g[i].z || s.g[i].t === 'g', .17, .42)); }
-    R.render(scene, cam);
+    R.render(scene, cam); if (gear < 2) lens.apply(cam, { half: stage.w / 2, z: stage.zc }, stage.live.filter(o => o.userData.light));
   }
 
   // ---------- begin; a new version of the page puts you back where you were ----------
