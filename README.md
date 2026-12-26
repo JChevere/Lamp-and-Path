@@ -59,6 +59,10 @@ Paste this to start:
 
 Guard colours tell the player how each guard behaves, so keep them: **red** stands still, **gold** walks, **violet** turns around, **green** is the archer.
 
+## Before the game earns any money
+
+- [ ] Replace `music.mp3`. The current track, "Harps in the Shadows", was made on Suno without a paid plan and is a placeholder for free, non-commercial play only. Make a new track while on a paid Suno plan, save it under the same file name, and keep a record of the plan and date.
+
 ## Checks before a change goes in
 
 - `node carve/check-levels.js` confirms every level can be solved.
