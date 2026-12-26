@@ -145,7 +145,7 @@
   function mood(land, lit) { // each country has its own sky; it is cooler and dimmer where a fire burns
     const [m, f, b, k, sun, sky, tint] = MOOD[land]; air.color.set(tint || '#b9a8ff'); moon.intensity = sun || (lit ? 1.5 : 2.1); air.intensity = sky || (lit ? .74 : .95); moon.color.set(m); fill.color.set(f); rim.color.set(b); rim.intensity = k;
   }
-  let zTex; const zMat = () => { zTex ||= (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'); x.lineWidth = 9; x.lineJoin = x.lineCap = 'round'; x.strokeStyle = '#fff'; x.beginPath(); x.moveTo(18, 16); x.lineTo(46, 16); x.lineTo(18, 48); x.lineTo(46, 48); x.stroke(); return new T.CanvasTexture(cv); })(); return new T.SpriteMaterial({ map: zTex, color: '#e6dcff', transparent: true, depthWrite: false, fog: false }); };
+  let zTex; const zMat = () => { zTex ||= Pieces.thin(64, 64, (x, y) => { let d = 9; for (const [a, b, c, e] of [[18, 48, 46, 48], [46, 48, 18, 16], [18, 16, 46, 16]]) { const X = x * 64 - a, Y = y * 64 - b, p = c - a, q = e - b, k = Math.max(0, Math.min(1, (X * p + Y * q) / (p * p + q * q))); d = Math.min(d, Math.hypot(X - p * k, Y - q * k)); } return [255, 255, 255, 5 - d]; }); return new T.SpriteMaterial({ map: zTex, color: '#e6dcff', transparent: true, depthWrite: false, fog: false }); };
   function open(i, replay = []) {
     li = i; L = LEVELS[i]; save.last = i; keep();
     if (stage) { scene.remove(stage.g); stage.g.traverse(o => o.geometry?.dispose()); }
