@@ -145,7 +145,7 @@ const Pieces = (() => {
     for (const k in lf) g.add(sheet(lf[k], k, .13)); return sway(bake(g));
   }
   // The breeze: everything in this group leans a little, more the higher it stands. Each plant keeps its own time.
-  const wind = { value: 0 }, lean = { on: false }; // lean: a slow phone draws only half of the mist
+  const wind = { value: 0 };
   function sway(g) {
     const m = mats.sway ||= (() => { const q = facetMat().clone(); q.onBeforeCompile = s => { s.uniforms.wind = wind; s.vertexShader = 'uniform float wind;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat hh = max(0., position.y), ph = floor(position.x * .8) + position.z * .7; hh = hh * hh / (hh + .35) * .055; transformed.x += hh * (sin(wind * 1.3 + ph) + .5 * sin(wind * 2.9 + ph * 2. + position.x * 3.)); transformed.z += hh * .6 * sin(wind * 1.7 + ph * 1.3);'); }; return q; })();
     g.traverse(o => { if (o.isMesh && o.material === facetMat()) o.material = m; }); return g;
@@ -1089,11 +1089,9 @@ return g;
     const rx = o / 2 + 1.35; cardAt(rx, zc + 1.5, .3, '#7c5bd0', 0); cardAt(rx + .25, zc + 1.7, -.12, '#b8323f', 1); cardAt(rx + .1, zc + 1.6, .1, '#1fa39a', 2);
     const j = lpJug(); j.position.set(-rx - .4, FLOOR + .2, zc + 2); j.rotation.set(0, .4, 1.45); g.add(j); cardAt(-rx - .1, zc - 1.6, -.35, '#e0912f', 0);
   }
-  // The air over the board: slow banks of mist, thin over the land and thick round its foot, like cloud under a hill. Light bugs wander and blink in it, and butterflies fly by day.
-  const MIST = { desert: ['#e8b48c', .15], mountain: ['#b9c4f2', .3], grass: ['#b4dcc4', .22], camp: ['#d9a99a', .17], hills: ['#fffbe0', .13], barley: ['#ffe9b0', .15], wadi: ['#e59a86', .22], dusk: ['#f0b98f', .24], village: ['#b9a4d8', .2], palace: ['#ffb98a', .13], elah: ['#ffe6b8', .2], coast: ['#dff2f0', .2] };
+  // The air over the board: light bugs wander and blink, and butterflies fly by day.
   function air(g, live, w, zc, land, idx) {
-    const q = rnd(idx * 71 + 9), [c, o0] = MIST[land], half = w / 2, all = [];
-    for (let i = 0; i < 18; i++) { const low = i > 5, side = i % 4, m = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: mats.mistMap ||= puffMapWhite(), color: low ? '#a596d6' : c, transparent: true, depthWrite: false, opacity: 0 })), s = low ? 3.6 + q() * 2 : 2.8 + q() * 1.6; m.scale.set(s * (low && side % 2 ? .8 : 1.6), 1, s * (low && side % 2 ? 1.6 : 1)); m.position.y = low ? FLOOR + .1 + (i % 6) * .16 : .16 + i * .07; m.rotation.y = low ? 0 : q() * 6; m.renderOrder = 4; g.add(m); all.push([m, q(), low ? half + 1.15 + q() * .7 : (q() - .5) * (w - 2.6), .007 + q() * .006, low, i]); }
+    const q = rnd(idx * 71 + 9);
     const day = LAND[land].day, n = { grass: 30, mountain: 18, camp: 16, desert: 14, dusk: 30, wadi: 16, hills: 12, barley: 14, village: 20, palace: 0, elah: 14, coast: 10 }[land], bugs = motes(Math.max(1, n), true), B = Array.from({ length: n }, () => [(q() - .5) * (w + .8), .35 + q() * 1.3, (q() - .5) * (w + .8) + zc, q() * 6.28, .5 + q() * .7, q()]); g.add(bugs);
     // By day, butterflies: two bent wings each, all in one mesh.
     const nb = day ? 9 : 0, wings = new Float32Array(nb * 36), wc = new Float32Array(nb * 36), fly = Array.from({ length: nb }, () => [(q() - .5) * (w - 1.6), .45 + q() * .7, (q() - .5) * (w - 1.6) + zc, q() * 6.28, .5 + q() * .5]); let bf;
@@ -1102,11 +1100,9 @@ return g;
       if (nb) { fly.forEach(([x, y, z, p, v], i) => { const t = u * v, X = k => x + Math.sin(k * .8 + p) * .9 + Math.sin(k * 2.3 + p) * .18, Zz = k => z + Math.cos(k * .6 + p * 2) * .9 + Math.cos(k * 1.9) * .2, cx = X(t), cz = Zz(t), h = Math.atan2(X(t + .05) - cx, Zz(t + .05) - cz), cy = y + Math.sin(t * 2.2 + p) * .16 + Math.sin(u * 9 + i) * .025, f = Math.sin(u * 15 * v + p) * .95 + .25, c = Math.cos(h), s = Math.sin(h); let j = i * 36;
         for (const d of [-1, 1]) for (const [a, b] of [[[.075, .05], [.07, -.012]], [[.055, -.015], [.035, -.06]]]) for (const [l, e] of [[0, a === undefined ? 0 : .01], a, b]) { const lx = d * l * Math.cos(f), ly = l * Math.sin(f); wings[j++] = cx + (lx * c + e * s) * 1.25; wings[j++] = cy + ly * 1.25; wings[j++] = cz + (-lx * s + e * c) * 1.25; } }); bf.geometry.attributes.position.needsUpdate = true; }
       wind.value = u;
-      for (const [m, f, off, sp, low, i] of all) { m.visible = !lean.on || low && i % 2 === 0; if (!m.visible) continue; const k = (f + u * sp) % 1, x = (k - .5) * (low ? w + 4 : w - 2.4), side = i % 4; if (low) { m.position.x = side % 2 ? off * (side > 1 ? 1 : -1) : x; m.position.z = zc + (side % 2 ? x : off * (side ? -1 : 1)); } else { m.position.x = x; m.position.z = zc + off; m.rotation.y += .0004; } m.material.opacity = (low ? .5 : o0 * 1.35) * Math.sin(k * Math.PI) ** .8; }
       B.forEach(([x, y, z, p, v, h], i) => { const t = u * v, on = Math.max(0, Math.sin(u * (.9 + v * .7) + p * 3)) ** .7, a = .12 + .88 * on; bugs.userData.set(i, x + Math.sin(t * .7 + p) * .55 + Math.sin(t * 1.9 + p * 2) * .16, y + Math.sin(t * 1.1 + p * 3) * .24 + Math.sin(t * 3.1) * .05, z + Math.cos(t * .6 + p * 1.7) * .55 + Math.sin(t * 1.6 + p) * .15, day ? .1 : .3 + h * .16, .82 + h * .18, 1 - h * .12, day ? .75 : .38, day ? a * .6 : a); }); bugs.userData.done();
     } } }; o.userData.tick(idx * 7 + 3); live.push(o);
   }
-  const puffMapWhite = () => { const m = puffMap(); m.colorSpace = T.NoColorSpace; return m; };
   // Dust that jumps up where a piece lands, and the slow breath of a sleeper.
   function dustPool(n = 48) {
     const o = motes(n, false), list = Array.from({ length: n }, () => null); let next = 0, was = false;
@@ -1125,5 +1121,5 @@ return g;
   }
   // Whichever set has been chosen in Settings: the story figures, or the classic wooden pieces of classic.js.
   const set = (name, story) => (...a) => Classic.on ? Classic[name](...a) : story(...a);
-  return { thin, companion: set('companion', companion), samuel: set('samuel', samuel), michal: set('michal', michal), brother: set('brother', brother), throne: set('throne', throne), philistine, goliath: set('goliath', goliath), harp, loaves, gift, armourStand, den, gate, boat, court, terebinth, standard, rug, lambPiece: set('lambPiece', lambPiece), donkey, ibex, sheep, lamb, lion, bear, board, floor, motes, dustPool, px, lean, FLOOR, pebble, rnd, david: (...a) => KingDavid.on && KingDavid.ready ? KingDavid.piece(...a) : set('david', david)(...a), guard: set('guard', guard), king: set('king', king), spear, mesh, mat, glow, ball, S };
+  return { thin, companion: set('companion', companion), samuel: set('samuel', samuel), michal: set('michal', michal), brother: set('brother', brother), throne: set('throne', throne), philistine, goliath: set('goliath', goliath), harp, loaves, gift, armourStand, den, gate, boat, court, terebinth, standard, rug, lambPiece: set('lambPiece', lambPiece), donkey, ibex, sheep, lamb, lion, bear, board, floor, motes, dustPool, px, FLOOR, pebble, rnd, david: (...a) => KingDavid.on && KingDavid.ready ? KingDavid.piece(...a) : set('david', david)(...a), guard: set('guard', guard), king: set('king', king), spear, mesh, mat, glow, ball, S };
 })();

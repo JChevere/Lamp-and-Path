@@ -38,7 +38,7 @@ This repository is the one true copy. Work on a branch or send files to Jorge; d
 | `folk.js`, `folk-set.js`, `parts.js` | The Folk carved set |
 | `kingdavid.js` | The King David pawn, used for David in every set |
 | `cards.js` | Card art and words |
-| `lens.js` | The tabletop blur and the glow of flames |
+| `lens.js` | The glow of flames |
 | `sound.js`, `music.mp3` | Sounds and music |
 | `three.min.js` | three.js r160 (MIT licence) |
 | `carve/` | Tools that build the solid pawns |
