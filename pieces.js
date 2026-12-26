@@ -463,8 +463,10 @@ return g;
     }
     return group(sheet(tr, c, .16), sheet(dark, shade(c, .72), .1));
   }
+  // The archer stands on the foot of the set he is played in: green in the ring, and the point shows where he looks.
+  const archerFoot = wood => { const g = new T.Group(); if (!wood) { g.add(base('#3f9b6a', true)); g.scale.set(1.26, 1.2, 1.26); return { g, top: .12 }; } g.add(Classic.kit.join(Classic.kit.stand(.42)), mesh(new T.TorusGeometry(.385, .017, 10, 56).rotateX(Math.PI / 2), mat('#3f9b6a', { flatShading: false, roughness: .45 }), 0, .198, 0)); return { g, top: .195 }; };
   function guard(t, army) {
-    if (t === 'g') return goliath(); if (t === 'a' || army) return t === 'l' || t === 'b' ? guard(t) : philistine(t);
+    if (t === 'g') return goliath(); if (t === 'a' && Archer.on && Archer.ready) return Archer.piece(archerFoot(false)); if (t === 'a' || army) return t === 'l' || t === 'b' ? guard(t) : philistine(t);
     if (t === 'l' || t === 'b') { const g = group(base(t === 'l' ? '#e07a2c' : '#a06a44', true), at(t === 'l' ? lion() : bear(), 0, .1, 0, 0, t === 'l' ? .98 : 1)); g.scale.setScalar(1.2); return bake(group(g)); }
     const g = new T.Group(), dark = '#33211f', skin = { s: '#b97b57', p: '#c98f68', t: '#a56b4b' }[t];
     if (t === 's') { // planted like a wall: breastplate, big shield, upright spear
@@ -1121,5 +1123,5 @@ return g;
   }
   // Whichever set has been chosen in Settings: the story figures, or the classic wooden pieces of classic.js.
   const set = (name, story) => (...a) => Classic.on ? Classic[name](...a) : story(...a);
-  return { thin, companion: set('companion', companion), samuel: set('samuel', samuel), michal: set('michal', michal), brother: set('brother', brother), throne: set('throne', throne), philistine, goliath: set('goliath', goliath), harp, loaves, gift, armourStand, den, gate, boat, court, terebinth, standard, rug, lambPiece: set('lambPiece', lambPiece), donkey, ibex, sheep, lamb, lion, bear, board, floor, motes, dustPool, px, FLOOR, pebble, rnd, david: (...a) => KingDavid.on && KingDavid.ready ? KingDavid.piece(...a) : set('david', david)(...a), guard: set('guard', guard), king: set('king', king), spear, mesh, mat, glow, ball, S };
+  return { thin, companion: set('companion', companion), samuel: set('samuel', samuel), michal: set('michal', michal), brother: set('brother', brother), throne: set('throne', throne), philistine, goliath: set('goliath', goliath), harp, loaves, gift, armourStand, den, gate, boat, court, terebinth, standard, rug, lambPiece: set('lambPiece', lambPiece), donkey, ibex, sheep, lamb, lion, bear, board, floor, motes, dustPool, px, FLOOR, pebble, rnd, david: (...a) => KingDavid.on && KingDavid.ready ? KingDavid.piece(...a) : set('david', david)(...a), guard: (t, army) => t === 'a' && Archer.on && Archer.ready ? Archer.piece(archerFoot(Classic.on)) : set('guard', guard)(t, army), king: set('king', king), spear, mesh, mat, glow, ball, S };
 })();

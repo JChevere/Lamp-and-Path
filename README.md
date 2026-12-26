@@ -37,6 +37,7 @@ This repository is the one true copy. Work on a branch or send files to Jorge; d
 | `classic.js` | The Classic wood set |
 | `folk.js`, `folk-set.js`, `parts.js` | The Folk carved set |
 | `kingdavid.js` | The King David pawn, used for David in every set |
+| `archer.js` | The Reed-Crest Archer, used for the Philistine archer in every set |
 | `cards.js` | Card art and words |
 | `lens.js` | The glow of flames |
 | `sound.js`, `music.mp3` | Sounds and music |
@@ -69,3 +70,4 @@ Guard colours tell the player how each guard behaves, so keep them: **red** stan
 - `node carve/check-levels.js` confirms every level can be solved.
 - Play the levels you touched in all three sets (Settings).
 - After changing the King David pawn: `python3 carve/build.py`.
+- After changing the archer: `python3 carve/archer.py`.
