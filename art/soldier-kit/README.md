@@ -1,41 +1,29 @@
-# Soldier kit · Base approval
+# Soldier kit · 46 mm master
 
-[Design brief](BRIEF.md) · [Blender source](source/soldier-kit.blend) · [Base GLB](base.glb) · [Ten views](sheets/base.png)
+[Design brief](BRIEF.md) · [Master GLB](base.glb) · [Ten views](sheets/base.png) · [Blender source](source/soldier-kit.blend)
 
-The kit has one working base. The 42 mm soldier follows the locked dimensions in the brief. The 46 mm proposal sits in [review](review/) for a height decision before any accessories are fitted. No equipment or game changes are included.
+Jorge selected the 46 mm soldier. The master GLB is byte-for-byte identical to the 46 mm review file. The original face, neck width, bronze foot and collar ring stay fixed. All accessories share the sole pivot, Y up and +Z forward. Use metres and identity transforms. The review folder records the earlier height comparison.
 
-![Ten views of the default base](sheets/base.png)
+## Beard fitting
 
-## Shared carving
+![Two walnut beards on the approved master](sheets/beards.png)
 
-The Base collection retains the original V2 Blender mesh coordinates for the foot, barrel, mantle, bronze ring, collar, neck, head and nose. The braid, tassel and tie are absent. The scalp and collar have been cleared of the braid's contact shadow. Eye and mouth recesses use darkened wood vertex colours.
+| Attachment | Form | Triangles | Lowest point above collar top |
+|---|---|---:|---:|
+| [Full](beard/full.glb) | Broad, squared chin and high sideburns | 1,778 | 0.62 mm |
+| [Short](beard/short.glb) | Close to the jaw with lower sideburns | 1,670 | 2.62 mm |
 
-| Material | Placement | Colour |
-|---|---|---|
-| Wood | Bare head, neck, lower cylinder | Honeywood |
-| Bronze | Foot and narrow collar ring | Aged bronze |
-| Paint | Curved mantle and rounded collar | Chestnut before team tint |
+Each GLB contains one closed walnut carving with a nominal 0.5 mm radial seat at the jaw. Each uses the Hair material and 512 × 512 colour and normal maps. Load one at a time alongside the master. The Blender file opens with both beard collections hidden. Enable the viewport and render switches on one beard collection for a preview.
 
-Only Paint changes with the team. Hair is reserved for removable hair and facial hair. A bald soldier has no hair attachment.
+## Fixed measurements
 
-The GLB uses metres, +Y up and +Z forward. The centre of the sole is at the origin. It is a single closed solid with 19,130 triangles. The export reduces radial samples on turned surfaces and retains the head and nose at full detail. Each embedded map is 512 × 512.
+| Measurement | mm |
+|---|---:|
+| Sole diameter | 20 |
+| Collar top above sole | 24 |
+| Neck diameter | 11.04 |
+| Chin above collar | 3.26 |
+| Bare crown above sole | 46 |
+| Available headgear height | 4 |
 
-## Neck and beard fit
-
-![Front and profile at the same scale](review/neck-comparison.png)
-
-| Dimension | Locked base | Review proposal |
-|---|---:|---:|
-| Foot diameter | 20 mm | 20 mm |
-| Neck diameter | 11.04 mm | 11.04 mm |
-| Top of collar above sole | 22 mm | 24 mm |
-| Lowest chin above sole | 23.26 mm | 27.26 mm |
-| Chin height above collar | 1.26 mm | 3.26 mm |
-| Bare head height above sole | 42 mm | 46 mm |
-| Room for headgear under the 50 mm limit | 8 mm | 4 mm |
-
-On the original, the chin projects 7.86 mm forward of the centreline at its lowest point. The rounded collar reaches a radius of 7.50 mm at its widest. For the beard fitting pass, seat the attachment 0.5 mm into the jaw. Curve the free end forward of the collar and aim for 0.5 mm of clearance over the paint. Check each lower edge against both the collar and armour before approval.
-
-[46 mm proposal GLB](review/base-46mm.glb) · [46 mm ten views](review/base-46mm.png)
-
-The proposal adds 2 mm to the lower wood cylinder and 2 mm at the neck. The head moves up intact. Fit every accessory to the single height selected by Jorge.
+The base is a single closed solid with 19,130 triangles. Wood covers the honeywood face, neck and lower cylinder. Bronze covers the foot and narrow ring. Paint covers the curved mantle and rounded collar. Only Paint changes with the team. The facial recesses use darkened Wood. Keep the original master unmodified when fitting new parts.

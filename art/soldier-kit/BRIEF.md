@@ -4,7 +4,7 @@ Every soldier in the game is the same carved man. Only the parts put on him are 
 
 ## The body is finished. Do not change it.
 
-The body is the braided pawn in `art/braided-pawn/source/Braided-Pawn-v2.blend`, without `WalnutBraid`, `WalnutTassel` and `BronzeTie`. Its size, face, eyes, nose, mouth, neck, collar, mantle, base and foot stay exactly as they are: 42 mm tall, 20 mm across the foot. Do not resize, remodel or smooth it. The braid is the first hair part and also stays as it is.
+The approved master is `art/soldier-kit/base.glb`, identical to the 46 mm review model. It is 46 mm tall with a bare head and has a 20 mm foot. Use the Base collection in `source/soldier-kit.blend`. The original V2 face, eyes, nose and mouth are unchanged. The lower cylinder and exposed neck each gained 2 mm in the approved model. Do not resize, remodel or smooth the master. Keep the original braid, tassel and tie together as a separate part fitted to this height.
 
 ## Rules for the parts
 
