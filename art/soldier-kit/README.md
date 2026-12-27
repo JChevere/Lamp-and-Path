@@ -4,6 +4,30 @@
 
 Jorge selected the 46 mm soldier. The level shirt ends 7 mm above the sole, leaving 5.5 mm of visible pants above the bronze foot. The face, neck width and bronze foot stay fixed. The upper edge of the shirt curves inward beneath the bronze collar ring on a 1.42 mm radius. The ring retains its rounded edges and the shape of the wooden collar stays fixed. All accessories share the sole pivot, Y up and +Z forward. Use metres and identity transforms. The review folder records the earlier height comparison.
 
+## Assets by category
+
+| Category | Available for review | Still to model |
+|---|---|---|
+| [Hair](hair/) | Short, long, topknot, braid | — |
+| [Beards](beard/) | Full, short | Pointed |
+| Moustaches | — | Straight, drooping |
+| Headgear | — | Reed crown, bronze helmet, leather cap, headband |
+| Armour | — | Scale vest, shoulder guards, chest strap |
+| Weapons | — | Round shield, short sword, spear, bow |
+
+## Hair fitting
+
+![Four hair options on the same head, from three angles](sheets/hair.png)
+
+| Attachment | Triangles | Height with base |
+|---|---:|---:|
+| [Short](hair/short.glb) | 3,136 | 47.24 mm |
+| [Long](hair/long.glb) | 3,136 | 47.08 mm |
+| [Topknot](hair/topknot.glb) | 3,920 | 49.88 mm |
+| [Braid](hair/braid.glb) | 3,164 | 46.00 mm |
+
+Choose one hairstyle or leave the base bare. Load the attachment as a sibling of the base with the same transform. The Blender file opens with each hair collection hidden. Enable one at a time. Each file is a closed solid with a nominal 0.5 mm seat and 512 × 512 textures. The topknot and braid have bronze ties. The braid, tassel and tie come from the original V2 Blender file, fitted to the raised head and simplified for the attachment budget. The four hairstyles have been checked on the bare master. Test the gold soldier's headband against the short cut when the headband is available.
+
 ## Beard fitting
 
 ![Two walnut beards on the approved master](sheets/beards.png)
