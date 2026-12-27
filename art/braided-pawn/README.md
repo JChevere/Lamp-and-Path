@@ -1,13 +1,20 @@
-# Braided pawn · V2
+# Braided pawn · 53 mm
 
-[Approved ten-view artwork](reference/Approved-Turnaround.png) · [Game model](game/Braided-Pawn-v2.glb) · [Rendered views](renders/Braided-Pawn-Views-v2.png) · [Blender source](source/Braided-Pawn-v2.blend)
+The violet guard turns each step. His smooth honeywood head has recessed triangular eyes, a wedge nose and an angular chin. A dark walnut braid falls along his right temple and ends in a bronze tie and tassel. His rounded collar and curved mantle are chestnut. The plain honeywood cylinder rests on a bronze foot. He carries no weapon.
 
-The smooth crown, recessed triangular eyes, wedge nose and angular chin are carved in warm honeywood. A dark walnut braid runs down the figure’s right temple and ends in a tassel with a bronze tie. The rounded collar and curved mantle are chestnut brown. The cylindrical base is bare honeywood with a bronze foot. The character is unarmed. Move the entire pawn as one piece.
+[53 mm GLB](game/Braided-Pawn-53mm.glb) · [Offline 3D viewer](Braided-Pawn-53mm.html) · [Game integration](START-HERE.md) · [Original character reference](reference/Approved-Turnaround.png)
 
-![Approved ten-view character sheet](reference/Approved-Turnaround.png)
+![Ten views rendered from the 53 mm model](Braided-Pawn-53mm-Views.png)
 
-## Integration notes for Lamp and Path
+## Dimensions
 
-The supplied model measures 42 mm tall with a 20 mm foot. Its proportions differ from the game's 1.60 × 0.60 adult dimensions. A uniform scale to a 0.60 foot gives a height of 1.26. Confirm how the pawn should fit on the board before assigning a role or changing its proportions.
+| Part | Model | Game |
+|---|---:|---:|
+| Sole diameter | 20 mm | 0.60 |
+| Sole through collar | 23 mm | 0.70 |
+| Neck and head | 30 mm | 0.90 |
+| Overall height | 53 mm | 1.60 |
 
-Download [the offline viewer](Braided-Pawn-v2.html) and open it in a WebGL 2 browser to inspect the model and lighting. The [handoff](START-HERE.md) and example modules use Three.js r180. Lamp and Path currently ships r160 as a browser script. Adapt the loader and lighting to the game during integration.
+The 53 mm model adds 1 mm in the plain cylinder and 10 mm in the shaped neck. The original face, braid and tassel move together. The full figure fits inside a cylinder less than 21.3 mm across, including the braid.
+
+The [42 mm GLB](game/Braided-Pawn-v2.glb), [original Blender file](source/Braided-Pawn-v2.blend) and V2 viewer remain as design history.
