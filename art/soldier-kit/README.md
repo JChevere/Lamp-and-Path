@@ -11,7 +11,7 @@ Jorge selected the 46 mm soldier. The level shirt ends 7 mm above the sole, leav
 | [Hair](hair/) | Braid, swept-back with low bun, curly, topknot | Short hair with side curl, further designs in Claude |
 | [Beards](beard/) | Full, short | Pointed |
 | Moustaches | — | Straight, drooping |
-| [Headgear](headgear/) | Headband, veiled helmet, strapped cap, cheek-guard helmet | Reed crown, bronze helmet, leather cap |
+| [Headgear](headgear/) | Headband, veiled helmet, strapped cap, round bronze helmet | Reed crown, leather cap |
 | Armour | — | Scale vest, shoulder guards, chest strap |
 | Weapons | — | Round shield, short sword, spear, bow |
 
@@ -47,9 +47,11 @@ Jorge approved three helmets. Load one at a time at identity. All sit on the hea
 |---|---:|---:|---|---|
 | [Veiled](headgear/veiled-helmet.glb) ([ten views](sheets/headgear-veiled-helmet.png)) | 2,742 | 54 mm | dark Wood, Paint band and eye edge | no hair and no beard |
 | [Strapped cap](headgear/strapped-cap.glb) ([ten views](sheets/headgear-strapped-cap.png)) | 3,894 | 48.1 mm | dark Wood, linen Wood | either beard, braid |
-| [Cheek guards](headgear/cheek-guard-helmet.glb) ([ten views](sheets/headgear-cheek-guard-helmet.png)) | 3,978 | 50 mm | Paint dome, Bronze | either beard, swept-back lower or curly lower hair |
+| [Round bronze](headgear/bronze-helmet.glb) ([ten views](sheets/headgear-bronze-helmet.png)) | 3,946 | 50 mm | Bronze dome, Paint band | either beard, swept-back lower or curly lower hair |
 
 **The veiled helmet is an approved exception to the 50 mm height limit.** Jorge chose the tall point on 27 December 2026.
+
+The round bronze helmet replaced one with hanging cheek guards, which looked Roman, about 1,000 years too late for David. The old one is in commit `6d87125`.
 
 Paint on the helmets has `extras.role: shirt`, so it takes the team colour. The two tinted woods are marked `dark-wood` and `linen`; both are named Wood, so tell them apart by role. Soft contact shade is stored in the second vertex colour set (`COLOR_1`), which viewers ignore by default. Each closed piece inside a helmet file is watertight.
 
