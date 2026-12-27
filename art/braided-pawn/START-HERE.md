@@ -1,35 +1,19 @@
-# David puzzle game · Braided pawn V2
+# Braided pawn · Game handoff
 
-Replace the first braided pawn with `game/Braided-Pawn-v2.glb`. The new version follows the approved ten-view art. Use its complete carved head, recessed eyes, nose, braid, bronze tie, tassel, collar, mantle and foot as a single rigid piece. It has a smooth forehead and an unmarked wooden body. Keep this character unarmed.
+Use [Braided-Pawn-53mm.glb](game/Braided-Pawn-53mm.glb) as the master. It is a single closed solid with one mesh and five material groups. The file uses metres, +Y up, +Z forward and a pivot at the centre of the sole. It contains 19,528 triangles and four embedded 512 × 512 textures. Keep the vertex shading, wood grain and normal maps when displaying the GLB.
 
-## Game integration
+## Lamp and Path
 
-The scene uses meters with +Y up and +Z forward. The origin is at the center of the sole. The pawn is 42 mm tall with a 20 mm diameter base. Set the board footprint from the base, since the braid extends slightly beyond the foot. Keep one uniform scale across the entire scene. Rotate and move the root, with the base at tile height. Cache the model and clone it for each instance.
+The game runs [braided.js](../../braided.js) directly. To regenerate it, install NumPy and run the following command from the repository root.
 
-Use the game's existing GLB loader or copy the two included JavaScript modules into your Three.js project. Place the GLB under public/assets. This example uses a base diameter of one world unit. Use the diameter of the other board pieces in the game.
-
-```js
-import { loadBraidedPawn } from './loadBraidedPawn.js';
-import { addPawnLighting } from './pawnLighting.js';
-
-const diameter = 1;
-const template = await loadBraidedPawn('/assets/Braided-Pawn-v2.glb', diameter);
-const pawn = template.clone(true);
-scene.add(pawn);
-
-// Dedicated character preview with the sole centered at the origin.
-const removeLights = addPawnLighting(renderer, scene, diameter);
-// Call removeLights() when closing the preview.
+```sh
+python3 carve/braided.py
 ```
 
-## Matching the supplied preview
+The [converter](../../carve/braided.py) packs the geometry and vertex shading for the game's shared wood materials. It uses 0.03 game units per millimetre and adds 0.01 inside the plain wooden cylinder between 2 and 6 mm. This puts the top of the collar at 0.70 and the crown at 1.60 while keeping the foot at 0.60. Four triangles collapse during coordinate packing, leaving 19,524 triangles. The game places the sole directly on the coloured stand. The stand has its own height.
 
-The model contains its color and normal textures, metallic and roughness values, and vertex colors for contact shadows. Preserve all of these. The lighting module supplies the same key, fill, rim, bounce and reflection environment that created the viewer images. Install it once in a clean preview scene. For the full board, apply the same lighting directions and colors at scene level, fitting the shadow camera to the board. Adding another rig for each piece would overexpose the scene.
+Keep the pawn at unit scale. Load King David's wood before calling Braided.load(). Use Braided.pawn() for the carving alone and Braided.piece(foot) for the board. The separate V2 example loader sets the diameter only.
 
-The viewer uses Three.js r180, sRGB output, no tone mapping, an orthographic camera, and a soft ground shadow. For the hero view use 22 degrees of azimuth and 3 degrees elevation. Aim at the midpoint of the pawn. Test a move and turn at normal board zoom, then inspect the top and three-quarter views. Scene lights, tone mapping and game exposure can change the finish.
+## Inspect the model
 
-## Review
-
-Open Braided-Pawn-v2.html offline in a WebGL 2 browser. The PNGs in renders were captured from the GLB. The reference folder contains the approved artwork. This is a new sculpt fitted to the artwork, with the original board dimensions. The reference varies slightly in proportions across views. The game model uses one physical shape at every angle.
-
-The source folder contains the editable Blender model with packed textures. The game needs only the GLB and the project's loading and lighting code.
+Download [the self-contained viewer](Braided-Pawn-53mm.html) and open it in a WebGL 2 browser. Drag to turn, pinch or scroll to zoom, or use the angle buttons. The [ten views](Braided-Pawn-53mm-Views.png) come from this same model. The studio lights and the game's board lighting give different highlights.
