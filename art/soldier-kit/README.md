@@ -8,16 +8,36 @@ Jorge selected the 46 mm soldier. The level shirt ends 7 mm above the sole, leav
 
 | Category | Available for review | Still to model |
 |---|---|---|
-| [Hair](hair/) | Braid | Further designs in Claude |
+| [Hair](hair/) | Braid, swept-back with low bun, curly, topknot | Short hair with side curl, further designs in Claude |
 | [Beards](beard/) | Full, short | Pointed |
 | Moustaches | — | Straight, drooping |
-| Headgear | — | Reed crown, bronze helmet, leather cap, headband |
+| [Headgear](headgear/) | Headband | Reed crown, bronze helmet, leather cap |
 | Armour | — | Scale vest, shoulder guards, chest strap |
 | Weapons | — | Round shield, short sword, spear, bow |
 
 ## Hair fitting
 
-The [braid](hair/braid.glb) is the only approved hairstyle. It includes the tassel and bronze tie in one closed part with 3,164 triangles. Enable the Hair • Braid collection in Blender or load the GLB alongside the master at identity. The assembled height is 46 mm. Future hair designs will be developed in Claude on the locked master.
+![Hair parts on the approved master](sheets/hair-parts.png)
+
+Jorge approved four hairstyles. Ten views of the three new ones: [swept-back](sheets/hair-swept-back.png), [curly](sheets/hair-curly.png), [topknot](sheets/hair-topknot.png). Load the files of a style together at identity. The [braid](hair/braid.glb) stays one file, with its tassel and bronze tie, 3,164 triangles.
+
+| Style | File | Triangles | Under a helmet |
+|---|---|---:|---|
+| Swept-back | [top](hair/swept-back-top.glb) | 2,754 | leave out |
+| | [lower](hair/swept-back-lower.glb) | 2,140 | keep if the helmet ends at the headband line |
+| | [bun](hair/swept-back-bun.glb) | 700 | keep under a short helmet, leave out if the neck is covered |
+| Curly | [top](hair/curly-top.glb) | 2,664 | leave out |
+| | [lower](hair/curly-lower.glb) | 1,974 | keep if the helmet ends at the headband line |
+| Topknot | [cap](hair/topknot-cap.glb) | 2,600 | keep if the helmet leaves 1 mm of room, or leave out |
+| | [knot, with cord](hair/topknot-knot.glb) | 2,418 | leave out |
+
+Top and lower hair are cut along the middle of the headband: y = 38.55 + 0.215 z, in millimetres. Worn together they show no seam. Never show the lower hair alone without a helmet, because its flat cut edge would be seen. **Helmets should put their rim on this line and reach at least 2.7 mm out from the head there**, so that one rim height suits every hairstyle.
+
+Tallest with hair: 50 mm (topknot). Widest: 21.5 mm. The low bun reaches 15.5 mm behind the centre of the sole. New hair uses the Hair material and carries soft contact shade in its vertex colours, like the other parts.
+
+## Headband
+
+The [headband](headgear/headband.glb) has 1,400 triangles and fits the bare head, the curly hair and the topknot. It uses a paler Wood, marked `extras.role: headband`, so that it stands out from the face. It is not made for the swept-back hair.
 
 ## Beard fitting
 
@@ -28,7 +48,7 @@ The [braid](hair/braid.glb) is the only approved hairstyle. It includes the tass
 | [Full](beard/full.glb) | Broad, squared chin and high sideburns | 1,778 | 0.62 mm |
 | [Short](beard/short.glb) | Close to the jaw with lower sideburns | 1,670 | 2.62 mm |
 
-Each GLB contains one closed walnut carving with a nominal 0.5 mm radial seat at the jaw. Each uses the Hair material and 512 × 512 colour and normal maps. Load one at a time alongside the master. The Blender file opens with both beard collections hidden. Enable the viewport and render switches on one beard collection for a preview.
+Each GLB contains one closed walnut carving with a nominal 0.5 mm radial seat at the jaw. Each uses the Hair material and 512 × 512 colour and normal maps. Load one at a time alongside the master. The Blender file opens with every beard, hair and headgear collection hidden. Enable the viewport and render switches on one beard collection for a preview.
 
 ## Fixed measurements
 
