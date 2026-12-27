@@ -2,7 +2,7 @@
 
 [Design brief](BRIEF.md) · [Master GLB](base.glb) · [Ten views](sheets/base.png) · [Blender source](source/soldier-kit.blend)
 
-Jorge selected the 46 mm soldier. The level shirt ends 7 mm above the sole, leaving 5.5 mm of visible pants above the bronze foot. The face, neck width and bronze foot stay fixed. The bronze collar ring has rounded upper and lower edges that follow the shape of the wooden collar. All accessories share the sole pivot, Y up and +Z forward. Use metres and identity transforms. The review folder records the earlier height comparison.
+Jorge selected the 46 mm soldier. The level shirt ends 7 mm above the sole, leaving 5.5 mm of visible pants above the bronze foot. The face, neck width and bronze foot stay fixed. The upper edge of the shirt curves inward beneath the bronze collar ring on a 1.42 mm radius. The ring retains its rounded edges and the shape of the wooden collar stays fixed. All accessories share the sole pivot, Y up and +Z forward. Use metres and identity transforms. The review folder records the earlier height comparison.
 
 ## Beard fitting
 
@@ -29,7 +29,7 @@ Each GLB contains one closed walnut carving with a nominal 0.5 mm radial seat at
 | Bare crown above sole | 46 |
 | Available headgear height | 4 |
 
-The base is a single closed solid with 19,460 triangles. Wood covers the face and neck. Bronze covers the foot and narrow ring. The two Paint materials use separate roles to keep the shirt and collar in one team colour while allowing independent pants colours.
+The base is a single closed solid with 19,916 triangles. Wood covers the face and neck. Bronze covers the foot and narrow ring. The two Paint materials use separate roles to keep the shirt and collar in one team colour while allowing independent pants colours.
 
 | GLB material | Material extras.role | Default colour | Blender material |
 |---|---|---|---|
