@@ -8,7 +8,7 @@ Jorge selected the 46 mm soldier. The level shirt ends 7 mm above the sole, leav
 
 | Category | Available for review | Still to model |
 |---|---|---|
-| [Hair](hair/) | Short, long, topknot, braid | — |
+| [Hair](hair/) | Braid | Further designs in Claude |
 | [Beards](beard/) | Full, short | Pointed |
 | Moustaches | — | Straight, drooping |
 | Headgear | — | Reed crown, bronze helmet, leather cap, headband |
@@ -17,16 +17,7 @@ Jorge selected the 46 mm soldier. The level shirt ends 7 mm above the sole, leav
 
 ## Hair fitting
 
-![Four hair options on the same head, from three angles](sheets/hair.png)
-
-| Attachment | Triangles | Height with base |
-|---|---:|---:|
-| [Short](hair/short.glb) | 3,136 | 47.24 mm |
-| [Long](hair/long.glb) | 3,136 | 47.08 mm |
-| [Topknot](hair/topknot.glb) | 3,920 | 49.88 mm |
-| [Braid](hair/braid.glb) | 3,164 | 46.00 mm |
-
-Choose one hairstyle or leave the base bare. Load the attachment as a sibling of the base with the same transform. The Blender file opens with each hair collection hidden. Enable one at a time. Each file is a closed solid with a nominal 0.5 mm seat and 512 × 512 textures. The topknot and braid have bronze ties. The braid, tassel and tie come from the original V2 Blender file, fitted to the raised head and simplified for the attachment budget. The four hairstyles have been checked on the bare master. Test the gold soldier's headband against the short cut when the headband is available.
+The [braid](hair/braid.glb) is the only approved hairstyle. It includes the tassel and bronze tie in one closed part with 3,164 triangles. Enable the Hair • Braid collection in Blender or load the GLB alongside the master at identity. The assembled height is 46 mm. Future hair designs will be developed in Claude on the locked master.
 
 ## Beard fitting
 
