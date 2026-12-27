@@ -53,7 +53,17 @@ This repository is the one true copy. Work on a branch or send files to Jorge; d
 1. **One picture with ten views** on a plain background, all the same size and height: front, front three-quarter left and right, left side, right side, rear three-quarter left and right, back, top, underneath. Hats, hair and ears must agree from view to view.
 2. **A short brief** naming each part and its colour.
 
-Sizes: 1.60 tall and 0.60 across the foot for a grown man. Keep every character on that scale.
+Sizes, for a grown man. Keep every character on this scale:
+
+| Part | Size | In game units |
+|---|---|---|
+| Foot, across | 20 mm | 0.60 |
+| Total height, with hat or crown | 53 mm | 1.60 |
+| Widest part above the foot | 25 mm at most | 0.75 |
+| Foot, painted band and collar rings together | 23 mm high | 0.70 |
+| Neck, head and hat | 30 mm high | 0.90 |
+
+Goliath, animals and children are the exceptions. If a GLB is made: Y up, facing +Z, origin at the centre of the sole, closed underneath, under 20,000 triangles, pictures no larger than 512 pixels.
 
 Paste this to start:
 
