@@ -4,7 +4,7 @@ Every soldier in the game is the same carved man. Only the parts put on him are 
 
 ## The body is finished. Do not change it.
 
-The approved master is `art/soldier-kit/base.glb`. It is 46 mm tall with a bare head and has a 20 mm foot. Use the Base collection in `source/soldier-kit.blend`. The original V2 face, eyes, nose and mouth are unchanged. The level shirt hem sits 10 mm above the sole. The collar and shirt share one paint colour. The pants have a separate paint colour. Do not resize, remodel or smooth the master. Keep the original braid, tassel and tie together as a separate part fitted to this height.
+The approved master is `art/soldier-kit/base.glb`. It is 46 mm tall with a bare head and has a 20 mm foot. Use the Base collection in `source/soldier-kit.blend`. The original V2 face, eyes, nose and mouth are unchanged. The level shirt hem sits 5 mm above the sole. The collar and shirt share one paint colour. The pants have a separate paint colour. Do not resize, remodel or smooth the master. Keep the original braid, tassel and tie together as a separate part fitted to this height.
 
 ## Rules for the parts
 
