@@ -47,17 +47,16 @@ This repository is the one true copy. Work on a branch or send files to Jorge; d
 
 ## Asking ChatGPT for a new character
 
-Send one zip for each character. `art/king-david/` is a complete example.
+`art/king-david/` and `art/reed-crest-archer/` are complete examples. The picture is what matters: Claude carves the 3D pawn from it, so no 3D file is needed.
 
-1. **One picture with four views** on a plain background: front, left side, back, three-quarter. Same size, same height, same pose in all four, and the crown, hat and hair must agree from view to view.
+1. **One picture with ten views** on a plain background, all the same size and height: front, front three-quarter left and right, left side, right side, rear three-quarter left and right, back, top, underneath. Hats, hair and ears must agree from view to view.
 2. **A short brief** naming each part and its colour.
-3. **A GLB model if there is one.** It must be true geometry seen from all sides, closed at the bottom, one solid piece, facing +Z, Y up, origin at the centre of the foot.
 
 Sizes: 1.60 tall and 0.60 across the foot for a grown man. Keep every character on that scale.
 
 Paste this to start:
 
-> Make a design sheet for a hand-whittled wooden board-game pawn of **[character]**, matching the King David pawn: round honey-wood foot, painted band with two collar rings, large faceted head, clean flat sanded planes, paint worn to the wood at the edges. Show front, left side, back and three-quarter views at the same scale on a plain background. All four views must agree. Then write a brief that names each part and its colour, and make a GLB if you can.
+> Make a design sheet for a hand-whittled wooden board-game pawn of **[character]**, in exactly the same style as the attached King David and Reed-Crest Archer pawns: round honey-wood foot, painted band with a curved edge and two collar rings, large faceted head, clean flat sanded planes, paint worn to the wood at the edges, no thin parts that could break. Show ten views at the same scale on a plain background: front, both front three-quarters, both sides, both rear three-quarters, back, top and underneath. All views must show the same pawn. Then name each part and its colour. This must be an original design.
 
 Guard colours tell the player how each guard behaves, so keep them: **red** stands still, **gold** walks, **violet** turns around, **green** is the archer.
 
