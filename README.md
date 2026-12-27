@@ -38,6 +38,7 @@ This repository is the one true copy. Work on a branch or send files to Jorge; d
 | `folk.js`, `folk-set.js`, `parts.js` | The Folk carved set |
 | `kingdavid.js` | The King David pawn, used for David in every set |
 | `archer.js` | The Reed-Crest Archer, used for the Philistine archer in every set |
+| `braided.js` | The Braided Pawn, used for the violet guard who turns round |
 | `cards.js` | Card art and words |
 | `lens.js` | The glow of flames |
 | `sound.js`, `music.mp3` | Sounds and music |
@@ -70,3 +71,4 @@ Guard colours tell the player how each guard behaves, so keep them: **red** stan
 - Play the levels you touched in all three sets (Settings).
 - After changing the King David pawn: `python3 carve/build.py`.
 - After changing the archer: `python3 carve/archer.py`.
+- After changing the Braided Pawn model: `python3 carve/braided.py`.
