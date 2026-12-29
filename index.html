@@ -49,7 +49,7 @@ blockquote{margin:0;font:19px/1.4 Marcellus,Georgia,serif}cite{display:block;fon
 #list button{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);border-radius:14px;padding:10px 14px;min-height:62px}
 #list b{font:24px Marcellus,serif;width:1.3em;color:var(--lamp)}#list span{flex:1;line-height:1.2}#list i{display:flex}#list svg.l{width:22px}
 .note{color:var(--soft);font-size:15px}
-#load{position:fixed;inset:auto 0 45%;text-align:center}
+#wait{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:14px;background:#1d1230;text-align:center}#wait[hidden]{display:none}#wait p{font:24px Marcellus,serif}#wait b{width:190px;height:6px;border-radius:3px;background:#ffffff24;overflow:hidden}#wait i{display:block;height:100%;background:var(--lamp);transform-origin:0;transform:scaleX(.06);transition:transform .35s}
 /* Cards: linen stock, a coloured edge for each suit, and an arched window for the picture. */
 .card{--c:#d8923a;--w:150px;width:var(--w);aspect-ratio:5/7;flex:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(var(--w)*.045);padding:calc(var(--w)*.06);text-align:center;color:#2c1d35;border:calc(var(--w)*.045) solid var(--c);border-radius:calc(var(--w)*.085);box-shadow:0 6px 16px #120a2080,inset 0 0 0 1px #ffffff80;
 background:repeating-linear-gradient(0deg,#00000009 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,#00000009 0 1px,#0000 1px 3px),#f5e8d2;font-size:max(13px,calc(var(--w)*.088));line-height:1.18}
@@ -73,14 +73,13 @@ background:repeating-linear-gradient(0deg,#00000009 0 1px,#0000 1px 3px),repeati
 .wide{border:1.5px solid var(--line);border-radius:14px;padding:0 16px}.out{text-decoration:line-through;opacity:.7}
 #goals{pointer-events:auto;cursor:pointer}#goals.found li:first-child{color:#ffe3a1;animation:found .7s cubic-bezier(.2,1.8,.4,1)}@keyframes found{from{transform:scale(1.35)}}
 @media(max-height:560px){#tip{display:none}}
-.sets{display:grid;gap:8px}.sets button{display:grid;grid-template-columns:132px 1fr;column-gap:14px;gap:2px 14px;align-content:center;text-align:left;padding:10px;border:2px solid var(--line);border-radius:16px}.sets button[aria-checked=true]{border-color:var(--lamp);background:#ffffff14}.sets b{font:20px/1.15 Marcellus,serif}.sets small{color:var(--soft);font-size:15px;line-height:1.25}.sets .shots{grid-row:1/3}.sets b{align-self:end}.shots.one img{width:100%!important;margin:0!important;grid-column:1/-1}.shots{display:grid;grid-template-columns:repeat(3,1fr);background:#6d5a86;border-radius:10px;overflow:hidden}.shots img{width:142%;margin-left:-21%;display:block}.shots:empty{aspect-ratio:2}
 .line{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 16px;border:1.5px solid var(--line);border-radius:14px}.line em{font-style:normal;font-weight:700;color:var(--soft)}.line[aria-checked=true] em{color:var(--lamp)}
 </style>
 </head>
 <body>
 <canvas id="view" aria-label="Game board. Swipe, tap a place beside David, or use the arrow keys. Pinch, or press plus and minus, to zoom. Press V to change the angle."></canvas>
 <div id="shade"></div>
-<p id="load">Lighting the lamps…</p>
+<div id="wait"><p>Setting out the pieces…</p><b><i></i></b></div>
 
 <header id="bar" hidden>
   <div><h2 id="name"></h2><p id="count"></p></div>
@@ -103,11 +102,6 @@ background:repeating-linear-gradient(0deg,#00000009 0 1px,#0000 1px 3px),repeati
 
 <div class="sheet" id="settings" hidden><section>
   <h2>Settings</h2>
-  <div class="sets" role="radiogroup" aria-label="Pieces">
-    <button role="radio" id="set-story"><span class="shots"></span><b>Story figures</b><small>David and the people of the story</small></button>
-    <button role="radio" id="set-classic"><span class="shots"></span><b>Classic wood</b><small>Turned pawns and wooden animals</small></button>
-    <button role="radio" id="set-folk"><span class="shots one"><img alt="" src="folk-thumb.jpg"></span><b>Folk carved</b><small>Painted wooden heads, carved by hand</small></button>
-  </div>
   <button class="line" role="switch" id="b-music"><span>Music</span><em></em></button>
   <button class="line" role="switch" id="b-sound"><span>Sound effects</span><em></em></button>
   <button class="big" id="b-done">Done</button>
@@ -161,12 +155,7 @@ background:repeating-linear-gradient(0deg,#00000009 0 1px,#0000 1px 3px),repeati
 <script src="three.min.js"></script>
 <script src="engine.js"></script>
 <script src="levels.js"></script>
-<script src="classic.js"></script>
-<script src="parts.js"></script>
-<script src="folk.js"></script>
-<script src="kingdavid.js"></script>
-<script src="archer.js"></script>
-<script src="braided.js"></script>
+<script src="cast.js"></script>
 <script src="saulbody.js"></script>
 <script src="soldier.js"></script>
 <script src="goldguard.js"></script>
