@@ -44,7 +44,7 @@
   try { R = new T.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true }); }
   catch { $('load').textContent = 'This game needs 3D graphics (WebGL), which this browser has turned off.'; throw new Error('no webgl'); }
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-  const lens = Lens(R); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
+  const lens = Lens(R), light = Light(R); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 1, 120);
   const air = new T.HemisphereLight('#b9a8ff', '#6d3f55', .95); scene.add(air);
   { // a soft window for the polished stone and brass to reflect
@@ -60,10 +60,10 @@
   const MOOD = { desert: ['#e6e0ff', '#ffb27a', '#ff9d6b', 1.25], mountain: ['#dfe4ff', '#e0a6c8', '#7fb4ff', 2.1], grass: ['#e8ecff', '#ffc78f', '#78c8ff', 1.7], camp: ['#e6dcff', '#ffa874', '#9a8cff', 1.9],
     hills: ['#fff1d8', '#ffdca8', '#a9d4ff', .9, 2.35, .82, '#cfe2ff'], barley: ['#ffeccc', '#ffc98c', '#ffd9a0', 1, 2.2, .78, '#e6dcf0'], village: ['#dfe0ff', '#ffb27a', '#8fa8ff', 1.8], palace: ['#ffe2c8', '#ff9c6a', '#b08cff', 1.6, 1.7, .85, '#c9a8d8'], elah: ['#fff0d4', '#ffd0a0', '#b9d4ff', 1.1, 2.15, .82, '#d9daf2'], coast: ['#fff4e0', '#ffd4a8', '#9fdcff', 1, 2.15, .82, '#cfe6f5'], wadi: ['#ffe6d6', '#ffb08c', '#9a8cff', 1.9, 1.9, .9, '#bfa8ff'], dusk: ['#ffe0c4', '#ffb088', '#ff9a78', 1.5, 1.8, .9, '#b0a4ff'] }; // moon, fill, rim and its strength
   scene.fog = new T.Fog('#2a1c48', 30, 90); // distance falls away into violet; frame() keeps the board itself clear
-  scene.add(Pieces.floor());
+  const planks = Pieces.floor(); scene.add(planks);
 
   const ANGLES = [[-.2, .9, 'front'], [-.78, .8, 'left'], [.7, .8, 'right'], [0, 1.48, 'above']]; // turn, tilt, name
-  let stage, L, li = 0, s, trail = [], acts = [], me, men = [], flock = [], marks, tweens = [], hintAct = null, busyCard = 0, pick = -1, mode = 'title', now = null, goal = null;
+  let stage, L, li = 0, s, trail = [], acts = [], me, men = [], flock = [], marks, tweens = [], hintAct = null, busyCard = 0, pick = -1, mode = 'title', crowned = null, now = null, goal = null;
   const view = { i: 0, zoom: 1, yaw: 0, tilt: 0, x: 0, z: 0, free: false }, clamp = (a, lo, hi) => Math.max(lo, Math.min(hi, a));
 
   // Everything that moves is a tween towards a place already decided by the rules,
@@ -130,7 +130,7 @@
   }
   const lambTurn = (o, to, dur, delay) => { const a = o.position, b = Math.atan2(to.x - a.x, to.z - a.z); if (Math.hypot(to.x - a.x, to.z - a.z) < .3) return; let y0; tween(dur, delay, k => { y0 ??= o.rotation.y; let d = b - y0; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; o.rotation.y = y0 + d * ease(k); }); };
   const dress = () => { if (L.heavy) { me.children[0].visible = !s.heavy; me.children[1].visible = !!s.heavy; } if (L.giant) { me.children[0].visible = s.over !== 'won'; me.children[1].visible = s.over === 'won'; } };
-  const onHim = () => new T.Vector3(laid.p.x + Math.sin(laid.a) * 1.25, Classic.on ? 1.13 : 1.02, laid.p.z + Math.cos(laid.a) * 1.25); // standing over the giant
+  const onHim = () => new T.Vector3(laid.p.x + Math.sin(laid.a) * 1.25, Classic.on ? 1.13 : GoliathW.ready ? 1.14 : 1.02, laid.p.z + Math.cos(laid.a) * 1.25); // standing over the giant
   function place() { // put every piece where the rules say, with no movement
     tweens = [];
     const p = beside(stage.pos(s.p)); me.position.set(p.x, .05, p.z); me.scale.setScalar(1);
@@ -151,7 +151,7 @@
     if (stage) { scene.remove(stage.g); stage.g.traverse(o => o.geometry?.dispose()); }
     Classic.harp = L.map.some(q => q.includes('h')); stage = Pieces.board(L, i); scene.add(stage.g);
     mood(stage.land, stage.lit);
-    me = new T.Group(); me.add(Pieces.david(L.spear, L.who === 'armour' ? 'young' : L.who)); if (L.heavy) me.add(Pieces.david(false, 'armour')); if (L.giant) me.add(Pieces.david(false, 'sword')); me.rotation.y = KingDavid.on && KingDavid.ready ? -.3 : Math.PI; stage.g.add(me); // he greets the player, then turns to go
+    me = new T.Group(); me.add(Pieces.david(L.spear, L.who === 'armour' ? 'young' : L.who)); if (L.heavy) me.add(Pieces.david(false, 'armour')); if (L.giant) me.add(Pieces.david(false, 'sword')); crowned = null; if (KingDavid.whole()) { crowned = Pieces.david(false, 'king'); crowned.visible = false; me.add(crowned); } me.rotation.y = KingDavid.on && KingDavid.ready ? -.3 : Math.PI; stage.g.add(me); // he greets the player, then turns to go
     men = L.guards.map(g => { const o = new T.Group(), w = Pieces.guard(g[0], L.army); w.userData.whole = true; o.add(w); stage.g.add(o); return o; }); // the outer group is moved and turned; the piece inside leans
     dust = Pieces.dustPool(); stage.g.add(dust); zzz = men.map(() => [0, 1, 2].map(() => { const o = new T.Sprite(zMat().clone()); o.visible = false; stage.g.add(o); return o; }));
     flock = (L.flock || []).map((_, k) => { const o = Pieces.companion(L.follow, k); o.rotation.y = .5 + k * 1.9; stage.g.add(o); return o; });
@@ -217,7 +217,7 @@
     }
     if (a.to !== undefined) s.f.forEach((f, i) => { const o = flock[i], w = was.f[i]; if (w.k < 0 && f.k === -1) return; const p = lambSpot(f, i), go = p.distanceTo(o.position); if (go < .02) return; if (f.k === -2) { lambTurn(o, p, 160, wait); slide(o, p, 230, wait, .1); return; } const d = 70 + (f.k + 1) * 55; lambTurn(o, p, 120, d); slide(o, p, 200, d, go > .8 ? .13 : 0); if (go > .8) piece('pawn', d + 40, o); });
     const walkers = s.over ? 0 : s.g.filter((g, i) => !g.z && g.n !== was.g[i].n).length, loud = 1 / Math.sqrt(walkers || 1); let turned = 0;
-    s.g.forEach((g, i) => { const w = was.g[i]; if (g.z || s.over) return; if (g.n !== w.n) piece('slide', wait + i * 14, men[i], loud); else if (g.d !== w.d && turned++ < 2) { piece('swivel', wait, men[i], .8); if (g.t === 'b' && Math.random() < .3) piece('growl', wait + 80, men[i], .3); } if (g.d !== w.d) turn(men[i], g.d, 150, wait + (g.n !== w.n ? 110 : 0)); slide(men[i], spotFor(i, g, s.g), 230, wait, 0); }); // soldiers slide, they are not lifted
+    s.g.forEach((g, i) => { const w = was.g[i]; if (g.z || s.over) return; if (g.n !== w.n) piece('slide', wait + i * 14, men[i], loud); else if (g.d !== w.d && turned++ < 2) { piece('swivel', wait, men[i], .8); if (g.t === 'b' && Math.random() < .3) piece('growl', wait + 80, men[i], .3); } if (g.d !== w.d) turn(men[i], g.d, 150, wait + (g.n !== w.n ? 110 : 0)); slide(men[i], spotFor(i, g, s.g), 250, wait, g.n !== w.n ? .09 : 0); }); // soldiers slide, they are not lifted
     if (a.to === undefined && !s.over) { const p = beside(stage.pos(s.p)); p.y = me.position.y; if (p.distanceTo(me.position) > .02) slide(me, p, 200, wait); }
     mark(); hud(); view.free = false; if (view.zoom > 1.25 || r.ev.some(e => e.e === 'sleep' || e.e === 'fell')) { if (r.ev.some(e => e.e === 'fell')) { view.zoom = 1; view.x = view.z = 0; } look(); }
     const mine = ++busyCard;
@@ -255,8 +255,8 @@
     R.setPixelRatio(pr); R.setSize(innerWidth, innerHeight, false); if (now) ease3(1); R.render(scene, cam);
     return photos[key];
   }
-  const portrait = k => (k === 'a' && Archer.ready || k === 't' && Braided.ready) ? photo(k, () => Pieces.guard(k, true), { yaw: k === 'a' ? -.55 : .5, tilt: .12, dist: k === 'a' ? 5.6 : 4.9, y: k === 'a' ? 1 : .86 }) : KingDavid.on && KingDavid.ready && (k === 'david' || k === 'spear') ? photo(k, () => Pieces.david(k === 'spear'), { yaw: -.5, tilt: .1, dist: 5.4, y: .94 }) : Classic.on ? photo(k, () => k === 'donkey' || k === 'men' ? Pieces.companion(k, 0) : k === 'lamb' ? Pieces.lambPiece(0) : k === 'king' ? Pieces.king() : k === 'david' || k === 'spear' ? Pieces.david(k === 'spear') : Pieces.guard(k), k === 'g' ? { yaw: -.35, tilt: .2, dist: 8.6, y: 1.5 } : k === 'king' ? { yaw: .5, tilt: .7, dist: 5.4, y: .3, z: .1 } : !Classic.folk && (beast(k) || k === 'lamb' || k === 'donkey') ? { yaw: .72, tilt: .24, dist: k === 'lamb' ? 3.2 : 4.4, y: k === 'lamb' ? .5 : .68, z: .05 } : { yaw: -.4, tilt: .24, dist: 4.9, y: .82 }) : storyFace(k);
-  const storyFace = k => k === 'donkey' ? photo(k, () => Pieces.companion('donkey', 0), { yaw: .8, tilt: .2, dist: 4, y: .62 }) : k === 'men' ? photo(k, () => Pieces.companion('men', 0), { yaw: -.4, tilt: .12, dist: 3.3, y: 1 }) : k === 'g' ? photo(k, () => Pieces.goliath(), { yaw: -.35, tilt: .05, dist: 6, y: 1.75 }) : k === 'lamb' ? photo(k, () => Pieces.lambPiece(0), { yaw: .75, tilt: .2, dist: 3, y: .55 }) : beast(k) ? photo(k, () => Pieces.guard(k), { yaw: .72, tilt: .2, dist: 4.3, y: .56, z: .1 }) : k === 'king' ? photo(k, () => Pieces.king(), { yaw: .4, tilt: .95, dist: 3.4, y: .25, z: -.3 }) : k === 'spear' ? photo(k, () => Pieces.david(true), { dist: 5.6, y: .85 }) : photo(k, () => k === 'david' ? Pieces.david(false) : Pieces.guard(k), { yaw: -.45, tilt: .12, dist: k === 's' ? 3.5 : 3.2, y: k === 's' ? 1.14 : 1.04 }); // head and shoulders
+  const portrait = k => (k === 'a' && (GreenArcher.ready || Archer.ready) || k === 't' && VioletGuard.ready || k === 's' && Soldier.ready || k === 'p' && GoldGuard.ready) ? photo(k, () => Pieces.guard(k, k === 'a'), { yaw: k === 'a' ? -.55 : .5, tilt: .12, dist: k === 'a' ? 5.6 : 4.9, y: k === 'a' ? 1 : .86 }) : KingDavid.on && KingDavid.ready && (k === 'david' || k === 'spear') ? photo(k, () => Pieces.david(k === 'spear'), { yaw: -.5, tilt: .1, dist: 5.4, y: .94 }) : Classic.on ? photo(k, () => k === 'donkey' || k === 'men' ? Pieces.companion(k, 0) : k === 'lamb' ? Pieces.lambPiece(0) : k === 'king' ? Pieces.king() : k === 'david' || k === 'spear' ? Pieces.david(k === 'spear') : Pieces.guard(k), k === 'g' ? { yaw: -.35, tilt: .2, dist: 8.6, y: 1.5 } : k === 'king' ? { yaw: .5, tilt: .7, dist: 5.4, y: .3, z: .1 } : !Classic.folk && (beast(k) || k === 'lamb' || k === 'donkey') ? { yaw: .72, tilt: .24, dist: k === 'lamb' ? 3.2 : 4.4, y: k === 'lamb' ? .5 : .68, z: .05 } : { yaw: -.4, tilt: .24, dist: 4.9, y: .82 }) : storyFace(k);
+  const storyFace = k => k === 'donkey' ? photo(k, () => Pieces.companion('donkey', 0), { yaw: .8, tilt: .2, dist: 4, y: .62 }) : k === 'men' ? photo(k, () => Pieces.companion('men', 0), { yaw: -.4, tilt: .12, dist: 3.3, y: 1 }) : k === 'g' ? photo(k, () => Pieces.goliath(), { yaw: -.35, tilt: .05, dist: GoliathW.ready ? 9.8 : 6, y: GoliathW.ready ? 1.95 : 1.75 }) : k === 'lamb' ? photo(k, () => Pieces.lambPiece(0), { yaw: .75, tilt: .2, dist: 3, y: .55 }) : beast(k) ? photo(k, () => Pieces.guard(k), { yaw: .72, tilt: .2, dist: 4.3, y: .56, z: .1 }) : k === 'king' ? photo(k, () => Pieces.king(), { yaw: .4, tilt: .95, dist: 3.4, y: .25, z: -.3 }) : k === 'spear' ? photo(k, () => Pieces.david(true), { dist: 5.6, y: .85 }) : photo(k, () => k === 'david' ? Pieces.david(false) : Pieces.guard(k), { yaw: -.45, tilt: .12, dist: k === 's' ? 3.5 : 3.2, y: k === 's' ? 1.14 : 1.04 }); // head and shoulders
   const scenePic = i => photo('level' + i, () => i === li && stage ? stage.g : Pieces.board(LEVELS[i], i).g, { yaw: -.35, tilt: .62, dist: 19, y: 0, z: -.6, w: 360, h: 300 });
   const pic = k => Cards.ICON[k] ? k : portrait(k);
   const goalCards = had => goals().map((g, i) => Cards.face({ suit: 'goal', art: [goalArt(), 'oil', L.goal === 'awake' ? 'awake' : 'steps'][i], text: g, lit: had >> i & 1, seal: LAMP })).join('');
@@ -449,10 +449,7 @@
   function ease3(k) { if (k < 1) for (const q in goal) now[q] += (goal[q] - now[q]) * k; setCam(now); scene.fog.near = now.dist * 1.15 + 3; scene.fog.far = now.dist * 1.7 + 24; cam.setViewOffset(innerWidth, innerHeight, now.ox, now.oy, innerWidth, innerHeight); cam.updateProjectionMatrix(); }
   const zoomTo = z => { view.zoom = clamp(z, .5, 2.8); };
   function slidePx(dx, dy) { const u = goal.dist * 2 * Math.tan(12 * Math.PI / 180) / innerHeight, c = Math.cos(goal.yaw), n = Math.sin(goal.yaw), f = dy * u / Math.sin(goal.tilt); view.x -= dx * u * c + f * n; view.z -= -dx * u * n + f * c; view.free = true; }
-  function nextAngle() { view.i = (view.i + 1) % ANGLES.length; view.yaw = view.tilt = 0; view.zoom = Math.max(1, view.zoom); look(); $('b-turn').setAttribute('aria-label', 'Change angle. Now: ' + ANGLES[view.i][2]); }
-  $('b-turn').onclick = nextAngle;
-  $('b-in').onclick = () => { zoomTo(view.zoom * 1.35); look(); };
-  $('b-out').onclick = () => { zoomTo(view.zoom / 1.35); view.free = false; look(); };
+  function nextAngle() { view.i = (view.i + 1) % ANGLES.length; view.yaw = view.tilt = 0; view.zoom = Math.max(1, view.zoom); look(); }
   const size = () => { R.setSize(innerWidth, innerHeight, false); Pieces.px.value = R.domElement.height / 2 / Math.tan(Math.PI / 15); if (stage) { now = null; look(); } };
   addEventListener('resize', size);
 
@@ -481,8 +478,10 @@
     }
     if (shake > .01) { shake *= .9; cam.position.y += Math.sin(time * .09) * shake * .16; cam.position.x += Math.sin(time * .07) * shake * .1; }
     R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = tweens.length > 0 || beat++ % 5 === 0; // shadows are redrawn every frame only while a piece moves
-    if (me) { KingDavid.move(me, time, calm); men.forEach((o, i) => KingDavid.move(o, time, calm || s.g[i].z || s.g[i].t === 'g', .17, .42)); }
-    R.render(scene, cam); if (gear < 2) lens.apply(cam, stage.live.filter(o => o.userData.light));
+    if (crowned && crowned.visible !== (mode === 'title')) { const t = crowned.visible = mode === 'title'; me.children.forEach(o => { if (o !== crowned) o.visible = !t && o === me.children[0]; }); if (!t) dress(); } // the king greets you on the title screen only
+    if (me) { KingDavid.move(me, time, calm); men.forEach((o, i) => KingDavid.move(o, time, calm || s.g[i].z || s.g[i].t === 'g', .25, .42)); }
+    { if (stage.wet === undefined) { stage.wet = null; stage.g.traverse(o => { if (o.userData.polish) stage.wet = o; }); } if (stage.wet) planks.userData.polish.mirOn.value = 0; light.mirror(scene, cam, stage.wet || planks, tweens.length > 0, gear < 1); } // water when there is water, otherwise the polished floor
+     R.render(scene, cam); if (gear < 2) { const fires = stage.live.filter(o => o.userData.light); light.update(scene, cam, moon, fires, tweens.length > 0); lens.apply(cam, fires, light); }
   }
 
   // ---------- begin; a new version of the page puts you back where you were ----------
@@ -494,5 +493,5 @@
   };
   window.claude?.hot?.snapshot(() => ({ li, acts, mode }));
   const enter = () => window.claude?.hot?.ready ? window.claude.hot.ready(begin) : begin(window.claude?.hot?.data ?? {});
-  const boot = () => { if (save.set === 'folk') Folk.load().catch(() => { save.set = 'story'; useSet('story'); }).then(enter); else enter(); }; KingDavid.load().then(() => Promise.all([Archer.load(), Braided.load()])).catch(() => {}).then(boot); // the carvings are fetched before the board is set out
+  const boot = () => { if (save.set === 'folk') Folk.load().catch(() => { save.set = 'story'; useSet('story'); }).then(enter); else enter(); }; KingDavid.load().then(() => Promise.all([Archer.load(), Braided.load(), Soldier.load(), GoldGuard.load(), VioletGuard.load(), GreenArcher.load(), PhilRed.load(), PhilGold.load(), PhilViolet.load(), GoliathW.load(), RobeKit.load(), SaulKit.load(), SamuelKit.load(), MichalKit.load(), KingDavid.loadAll()])).catch(() => {}).then(boot); // the carvings are fetched before the board is set out
 }
