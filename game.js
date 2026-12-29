@@ -493,5 +493,5 @@
   };
   window.claude?.hot?.snapshot(() => ({ li, acts, mode }));
   const enter = () => window.claude?.hot?.ready ? window.claude.hot.ready(begin) : begin(window.claude?.hot?.data ?? {});
-  const boot = () => { if (save.set === 'folk') Folk.load().catch(() => { save.set = 'story'; useSet('story'); }).then(enter); else enter(); }; KingDavid.load().then(() => Promise.all([Archer.load(), Braided.load(), Soldier.load(), GoldGuard.load(), VioletGuard.load(), GreenArcher.load(), PhilRed.load(), PhilGold.load(), PhilViolet.load(), GoliathW.load(), RobeKit.load(), SaulKit.load(), SamuelKit.load(), KingDavid.loadAll()])).catch(() => {}).then(boot); // the carvings are fetched before the board is set out
+  const boot = () => { if (save.set === 'folk') Folk.load().catch(() => { save.set = 'story'; useSet('story'); }).then(enter); else enter(); }; KingDavid.load().then(() => Promise.all([Archer.load(), Braided.load(), Soldier.load(), GoldGuard.load(), VioletGuard.load(), GreenArcher.load(), PhilRed.load(), PhilGold.load(), PhilViolet.load(), GoliathW.load(), RobeKit.load(), SaulKit.load(), SamuelKit.load(), MichalKit.load(), KingDavid.loadAll()])).catch(() => {}).then(boot); // the carvings are fetched before the board is set out
 }

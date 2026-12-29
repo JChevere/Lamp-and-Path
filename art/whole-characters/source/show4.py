@@ -28,6 +28,7 @@ MT.update(WhiteCut=tint(WM,'WhiteCut',(.70,.66,.60)))
 MT.update(SamRobe=tint(WM,'SamRobe',(.80,.67,.46)))
 MT.update(WhiteSoft=tint(WM,'WhiteSoft',(.70,.66,.60)))
 MT.update(Lilac=tint(WM,'Lilac',(.52,.36,.62)),Flame=tint(WM,'Flame',(1.,.26,.005)))
+MT.update(MicRobe=tint(WM,'MicRobe',(.60,.060,.165)),Poppy=tint(WM,'Poppy',(.66,.030,.022)),Leaf=tint(WM,'Leaf',(.085,.19,.040)),Veil=tint(WM,'Veil',(.93,.76,.60)),FaceSoft=(lambda q:(setattr(q,'name','FaceSoft'),q)[1])(WM.copy()))
 import os
 TEAM=json.loads(os.environ.get('TEAM','[]'));pm=[i for nd in MT['Paint'].node_tree.nodes if nd.type=='MIX' for i in nd.inputs if i.type=='RGBA' and not i.is_linked and i.default_value[0]<.9]
 for o in base:

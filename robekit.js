@@ -8,8 +8,9 @@ const RobeKit = (() => {
     const [map, normalMap] = await Promise.all([pic(D.col, true), pic(D.nor)]); maps = { map, normalMap, normalScale: new T.Vector2(1, 1) }; me.ready = true;
   })();
   // parts: names from D.parts. robe, trim (sash, hem, collar, ring), cloak, cap: paint, in linear light. hair: how much lighter or darker than the carved brown.
-  const made = {}; me.make = (key, { parts, robe, trim, cloak, cap = [1, 1, 1], hair = [1, 1, 1] }) => { const [geo, M] = made[key] ||= (() => {
-    const g = new T.BufferGeometry(), I = []; let split = 0; for (const o of [0, 2]) { if (o) split = I.length; for (const k of ['body', ...parts]) { const r = D.parts[k]; for (let i = r[o]; i < r[o] + r[o + 1]; i++) I.push(base.index[i]); } }
+  const isHead = v => { const p = base.position.array, y = p[v * 3 + 1] / .03, z = base.zone.array[v]; return z === 0 && y > 25 || z === 5 && p[v * 3 + 2] > .1425 && y > 37 && y < 44; }; // face, neck and brows: Michal has her own
+  const made = {}; me.make = (key, { parts, robe, trim, cloak, cap = [1, 1, 1], hair = [1, 1, 1], ownFace }) => { const [geo, M] = made[key] ||= (() => {
+    const g = new T.BufferGeometry(), I = []; let split = 0; for (const o of [0, 2]) { if (o) split = I.length; for (const k of ['body', ...parts]) { const r = D.parts[k]; for (let i = r[o]; i < r[o] + r[o + 1]; i += 3) { const v = [0, 1, 2].map(j => base.index[i + j]); if (!ownFace || !v.every(isHead)) I.push(...v); } } }
     for (const a of ['position', 'normal', 'uv', 'zone']) g.setAttribute(a, base[a]); g.setIndex(new T.BufferAttribute(Uint16Array.from(I), 1)); g.addGroup(0, split, 0); if (I.length > split) g.addGroup(split, I.length - split, 1); g.dispose = () => {};
     const M = [new T.MeshStandardMaterial({ ...maps, roughness: .7, envMapIntensity: 1.25 }), new T.MeshStandardMaterial({ ...maps, roughness: .5, metalness: .6, envMapIntensity: 1.6 })];
     M[0].onBeforeCompile = s => { s.uniforms.uZone = { value: [robe, trim, cloak, cap, hair].map(a => new T.Vector3(...a)) };
@@ -23,8 +24,8 @@ const RobeKit = (() => {
   const teal = [.0435, .575, .504], gold = [.75, .317, .06];
   me.man = i => me.make('man' + i % 3, { parts: ['spear', 'cap', 'beard' + i % 3], robe: [[.5655, .11, .025], [.45, .2025, .048], [.2325, .0675, .031]][i % 3], trim: teal, cloak: teal, cap: gold, hair: [[1, 1, 1], [1.05, .92, .85], [.5, .48, .55]][i % 3] });
   me.brother = i => me.make('brother' + i % 3, [
-    { parts: ['spear', 'crop', 'beard1'], robe: [.60, .185, .055], trim: [.86, .66, .37], cloak: [.36, .105, .038], hair: [.72, .66, .66] },
+    { parts: ['spear', 'cap', 'beard1'], robe: [.60, .185, .055], trim: [.86, .66, .37], cloak: [.36, .105, .038], cap: [.74, .53, .27], hair: [.72, .66, .66] },
     { parts: ['down', 'cap', 'beard0'], robe: [.31, .385, .125], trim: [.80, .49, .14], cloak: [.10, .20, .065], cap: [.60, .165, .05], hair: [.6, .55, .6] },
-    { parts: ['down', 'crop', 'beard0'], robe: [.15, .33, .52], trim: [.83, .68, .46], cloak: [.05, .125, .23], hair: [1.75, 1.15, .85] }][i % 3]);
+    { parts: ['down', 'cap', 'beard0'], robe: [.15, .33, .52], trim: [.83, .68, .46], cloak: [.05, .125, .23], cap: [.055, .13, .27], hair: [1.75, 1.15, .85] }][i % 3]);
   return me;
 })();

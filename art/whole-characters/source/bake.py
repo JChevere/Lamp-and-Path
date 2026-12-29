@@ -3,7 +3,7 @@ import bpy,sys,math,json,numpy as np,base64,time
 OUT=sys.argv[1];RES=int(sys.argv[2]);PARTS=json.loads(sys.argv[3]);TEAMC=json.loads(sys.argv[4]);SMP=int(sys.argv[5])
 src=open('show4.py').read();src=src[:src.index('W=bpy.data.worlds.new')].replace("jobs,yaws,samples,res,out=json.loads(sys.argv[1]),json.loads(sys.argv[2]),int(sys.argv[3]),json.loads(sys.argv[4]),sys.argv[5];zoom=float(sys.argv[6]) if len(sys.argv)>6 else 1;cy=float(sys.argv[7]) if len(sys.argv)>7 else .024","samples,res=16,[64,64]")
 exec(src)
-TONE=dict(WhiteSoft=(1.15,1.12,1.08),SamRobe=(1,1,1),WhiteCut=(1.15,1.12,1.08),SaulCape=(1.4,1.3,1.4),GreyCut=(1.25,1.2,1.2),Wine=(1.45,1.3,1.2),Stone=(1.2,1.12,1.05),ZRobe=(1,1,1),ZTrim=(1,1,1),ZCloak=(1,1,1),ZCap=(1,1,1),SkinLeg=(1.18,.98,.80),BootLeg=(1.4,1.3,1.2),ChocLeg=(1.5,1.35,1.2),RobeA=(1.45,1.3,1.15),RobeB=(1.5,1.35,1.2),RobeC=(1.5,1.35,1.2),BronzeIron=(1.1,1.1,1.12),BrowCut=(1.1,1.,1.),SkinV=(1.18,.98,.80),SkinVCut=(1.18,.98,.80),Lilac=(1.2,1.05,1.1),Flame=(1.6,1.3,1.),BronzeRuby=(1.5,1.2,1.2),BronzeEmerald=(1.2,1.5,1.3),BronzeSapphire=(1.2,1.4,1.5),Leather=(1.1,.9,.6),Wool=(1.4,1.25,1.05),Cream=(1.25,1.12,.98),Fleece=(1.1,1.02,.95),Crown=(1.3,1.12,.9),Stripe=(1.15,1.05,.95),Clay=(1.7,1.5,1.25),Rust=(1.75,1.6,1.3),Crest=(1.45,1.25,1.2),CrestCut=(1.45,1.25,1.2),Boot=(1.4,1.3,1.2),HairB=(1.35,1.2,1.05),HairBCut=(1.35,1.2,1.05),BronzeArmCut=(1.18,.80,.44),PlankCut=(2.3,1.55,.75),PoleCut=(2.0,1.5,.8),Hide=(.80,.62,.38),Aged=(1.3,1.2,1.05),HairCut=(1.25,1.12,1.02),SkinCut=(1.18,.98,.80),BronzeArm=(1.18,.80,.44),BronzeBlade=(1.05,1.05,1.05),Choc=(1.5,1.35,1.2),Ink=(1,1,1),Gold=(1.5,1.35,1.15),Ash=(1.5,1.35,1.2),Bronzed=(1.5,1.4,1.25),Oxblood=(1.5,1.3,1.2),Linen=(1,.95,.85),Dark=(1.5,1.4,1.4),Wood=(1.18,.98,.80),Umber=(1.75,1.62,1.35),Hair=(1.25,1.12,1.02),Paint=(1.45,1.25,1.2),Bronze=(1.25,1.2,1.05));PANTS=(1.25,1.15,1.05)
+TONE=dict(FaceSoft=(1.18,.98,.80),MicRobe=(1,1,1),Poppy=(1.2,1.1,1.05),Leaf=(1.2,1.2,1.05),Veil=(1.08,1.04,1.02),WhiteSoft=(1.15,1.12,1.08),SamRobe=(1,1,1),WhiteCut=(1.15,1.12,1.08),SaulCape=(1.4,1.3,1.4),GreyCut=(1.25,1.2,1.2),Wine=(1.45,1.3,1.2),Stone=(1.2,1.12,1.05),ZRobe=(1,1,1),ZTrim=(1,1,1),ZCloak=(1,1,1),ZCap=(1,1,1),SkinLeg=(1.18,.98,.80),BootLeg=(1.4,1.3,1.2),ChocLeg=(1.5,1.35,1.2),RobeA=(1.45,1.3,1.15),RobeB=(1.5,1.35,1.2),RobeC=(1.5,1.35,1.2),BronzeIron=(1.1,1.1,1.12),BrowCut=(1.1,1.,1.),SkinV=(1.18,.98,.80),SkinVCut=(1.18,.98,.80),Lilac=(1.2,1.05,1.1),Flame=(1.6,1.3,1.),BronzeRuby=(1.5,1.2,1.2),BronzeEmerald=(1.2,1.5,1.3),BronzeSapphire=(1.2,1.4,1.5),Leather=(1.1,.9,.6),Wool=(1.4,1.25,1.05),Cream=(1.25,1.12,.98),Fleece=(1.1,1.02,.95),Crown=(1.3,1.12,.9),Stripe=(1.15,1.05,.95),Clay=(1.7,1.5,1.25),Rust=(1.75,1.6,1.3),Crest=(1.45,1.25,1.2),CrestCut=(1.45,1.25,1.2),Boot=(1.4,1.3,1.2),HairB=(1.35,1.2,1.05),HairBCut=(1.35,1.2,1.05),BronzeArmCut=(1.18,.80,.44),PlankCut=(2.3,1.55,.75),PoleCut=(2.0,1.5,.8),Hide=(.80,.62,.38),Aged=(1.3,1.2,1.05),HairCut=(1.25,1.12,1.02),SkinCut=(1.18,.98,.80),BronzeArm=(1.18,.80,.44),BronzeBlade=(1.05,1.05,1.05),Choc=(1.5,1.35,1.2),Ink=(1,1,1),Gold=(1.5,1.35,1.15),Ash=(1.5,1.35,1.2),Bronzed=(1.5,1.4,1.25),Oxblood=(1.5,1.3,1.2),Linen=(1,.95,.85),Dark=(1.5,1.4,1.4),Wood=(1.18,.98,.80),Umber=(1.75,1.62,1.35),Hair=(1.25,1.12,1.02),Paint=(1.45,1.25,1.2),Bronze=(1.25,1.2,1.05));PANTS=(1.25,1.15,1.05)
 for i in pm: i.default_value=(*TEAMC,1)
 for o in br: bpy.data.objects.remove(o)
 import bmesh
@@ -88,7 +88,7 @@ for mt in {m.name:m for m in me.materials}.values():
     co=N.new('ShaderNodeTexCoord').outputs['Object']
     def noise(scale,sx=1,sy=1,sz=1,det=3,rough=.55,dist=0.): 
         m=N.new('ShaderNodeMapping');L.new(co,m.inputs[0]);m.inputs['Scale'].default_value=(scale*sx,scale*sy,scale*sz);n=N.new('ShaderNodeTexNoise');L.new(m.outputs[0],n.inputs['Vector']);n.inputs['Scale'].default_value=1;n.inputs['Detail'].default_value=det;n.inputs['Roughness'].default_value=rough;n.inputs['Distortion'].default_value=dist;return n.outputs[0]
-    aged=mt.name.startswith(('Aged','BronzeArm'));metal=mt.name.startswith('Bronze') and not aged
+    fine=mt.name.startswith('FaceSoft');aged=mt.name.startswith(('Aged','BronzeArm'));metal=mt.name.startswith('Bronze') and not aged
     src_=B.inputs['Base Color'];col=src_.links[0].from_socket if src_.is_linked else None
     # fine dry fibres: thin contour lines of a warped noise, like short carved scratches
     f1=noise(1900,1,1,.62,2,.5,1.6);line=ramp(math_('ABSOLUTE',math_('SUBTRACT',f1,.5)),.0,.045,1.,0.);f2=noise(3400,1,1,.8,2,.5,1.2);line2=ramp(math_('ABSOLUTE',math_('SUBTRACT',f2,.5)),.0,.05,1.,0.);grain=noise(900,1,1,.10,4,.6,.4);big=noise(170,1,1,.5,2)
@@ -102,14 +102,14 @@ for mt in {m.name:m for m in me.materials}.values():
     c=mix(1.,c if hasattr(c,'links') else tuple(c),(*tn,1),'MULTIPLY')
     hsv=N.new('ShaderNodeHueSaturation');L.new(c,hsv.inputs['Color']) if hasattr(c,'links') else None;hsv.inputs['Saturation'].default_value=1.0;hsv.inputs['Value'].default_value=1.9
     lite=mix(.45,hsv.outputs[0],(1.,.60,.17,1) if aged else (.95,.46,.16,1))
-    c=mix(math_('MULTIPLY',ramp(big,.35,.68),.0 if metal else .45 if aged else .20),c,mix(1.,c,(.55,.50,.48,1),'MULTIPLY'))
-    c=mix(math_('MULTIPLY',ramp(grain,.52,.74),.0 if metal else .16 if aged else .30),c,mix(1.,c,(.50,.46,.44,1),'MULTIPLY'))
-    c=mix(math_('MULTIPLY',fib,.05 if metal else .13 if aged else .26),c,lite)
+    c=mix(math_('MULTIPLY',ramp(big,.35,.68),.0 if metal else .45 if aged else .08 if fine else .20),c,mix(1.,c,(.55,.50,.48,1),'MULTIPLY'))
+    c=mix(math_('MULTIPLY',ramp(grain,.52,.74),.0 if metal else .16 if aged else .12 if fine else .30),c,mix(1.,c,(.50,.46,.44,1),'MULTIPLY'))
+    c=mix(math_('MULTIPLY',fib,.05 if metal else .13 if aged else .08 if fine else .26),c,lite)
     c=mix(wear,c,lite)
     sh=math_('MULTIPLY',ramp(ao1.outputs['AO'],.15,.92,.46,1.),ramp(ao2.outputs['AO'],.05,.85,.50,1.))
     cs=N.new('ShaderNodeCombineColor');L.new(math_('POWER',sh,.88),cs.inputs[0]);L.new(sh,cs.inputs[1]);L.new(math_('POWER',sh,1.08),cs.inputs[2]);c=mix(1.,c,cs.outputs[0],'MULTIPLY')
     em=N.new('ShaderNodeEmission');L.new(c,em.inputs[0]);mt['em']=1
-    bp=N.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.25 if metal else .5 if aged else .85;bp.inputs['Distance'].default_value=.00006;h=math_('ADD',math_('MULTIPLY',fib,-.75),math_('MULTIPLY',grain,.8));L.new(h,bp.inputs['Height']);L.new(bev.outputs[0],bp.inputs['Normal'])
+    bp=N.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.25 if metal else .5 if aged else .25 if fine else .85;bp.inputs['Distance'].default_value=.00006;h=math_('ADD',math_('MULTIPLY',fib,-.75),math_('MULTIPLY',grain,.8));L.new(h,bp.inputs['Height']);L.new(bev.outputs[0],bp.inputs['Normal'])
     for l in list(B.inputs['Normal'].links): L.remove(l)
     L.new(bp.outputs[0],B.inputs['Normal']);mt['x']=1;globals().setdefault('EM',{})[mt.name]=(nt,em,B,out)
     t=N.new('ShaderNodeTexImage');t.name='BAKE';N.active=t

@@ -39,7 +39,7 @@ This repository is the one true copy. Work on a branch or send files to Jorge; d
 | `kingdavid.js` | The King David pawn, used for David in every set |
 | `archer.js` | The Reed-Crest Archer, used for the Philistine archer in every set |
 | `braided.js` | The Braided Pawn, used for the violet guard who turns round |
-| `soldier.js`, `violet.js`, `goldguard.js`, `greenarcher.js`, `phil*.js`, `saulbody.js`, `davids.js`, `goliath.js`, `young.js`, `grown.js`, `king.js`, `robekit.js`, `saulkit.js`, `samuelkit.js` | The full-body carved characters. See `art/whole-characters/README.md` |
+| `soldier.js`, `violet.js`, `goldguard.js`, `greenarcher.js`, `phil*.js`, `saulbody.js`, `davids.js`, `goliath.js`, `young.js`, `grown.js`, `king.js`, `robekit.js`, `saulkit.js`, `samuelkit.js`, `michalkit.js` | The full-body carved characters. See `art/whole-characters/README.md` |
 | `light.js` | Light beams, reflections and soft shade |
 | `cards.js` | Card art and words |
 | `lens.js` | The glow of flames |
