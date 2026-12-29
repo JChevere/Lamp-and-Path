@@ -34,12 +34,8 @@ This repository is the one true copy. Work on a branch or send files to Jorge; d
 | `levels.js` | All the levels, drawn as text maps |
 | `game.js` | Turns, camera, movement, menus, saving |
 | `pieces.js` | Story figures, boards and scenery |
-| `classic.js` | The Classic wood set |
-| `folk.js`, `folk-set.js`, `parts.js` | The Folk carved set |
-| `kingdavid.js` | The King David pawn, used for David in every set |
-| `archer.js` | The Reed-Crest Archer, used for the Philistine archer in every set |
-| `braided.js` | The Braided Pawn, used for the violet guard who turns round |
 | `soldier.js`, `violet.js`, `goldguard.js`, `greenarcher.js`, `phil*.js`, `saulbody.js`, `davids.js`, `goliath.js`, `young.js`, `grown.js`, `king.js`, `robekit.js`, `saulkit.js`, `samuelkit.js`, `michalkit.js` | The full-body carved characters. See `art/whole-characters/README.md` |
+| `cast.js`, `carved/` | The shapes and pictures of the carved characters, one file each, fetched only when a level needs them. `art/whole-characters/source/slim.py` writes them from a packed character |
 | `light.js` | Light beams, reflections and soft shade |
 | `cards.js` | Card art and words |
 | `lens.js` | The glow of flames |
@@ -80,7 +76,4 @@ Guard colours tell the player how each guard behaves, so keep them: **red** stan
 ## Checks before a change goes in
 
 - `node carve/check-levels.js` confirms every level can be solved.
-- Play the levels you touched in all three sets (Settings).
-- After changing the King David pawn: `python3 carve/build.py`.
-- After changing the archer: `python3 carve/archer.py`.
-- After changing the Braided Pawn model: `python3 carve/braided.py`.
+- Play the levels you touched. After adding a character to a level, check that `Cast.of` in `cast.js` brings it.

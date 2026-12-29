@@ -5,11 +5,11 @@
   const LAMP = '<svg class="l" viewBox="0 0 26 20" aria-hidden="true"><path d="M2 11h15l6-2.500c1 0 1.500 1 .8 1.700C21 13 19 18 12 18 6 18 2 15 2 11z"/><path class="f" d="M23 7.500c-2-1.500-1.500-4 .3-6.500 1.500 2.500 2.200 5-.3 6.500z"/></svg>';
 
   // ---------- saved lamps ----------
-  let save = { lamps: {}, last: 10, sound: true, music: true, set: 'story' };
+  let save = { lamps: {}, last: 10, sound: true, music: true };
   try { save = { ...save, ...JSON.parse(localStorage.getItem('lamp-and-path') || '{}') }; } catch {}
   // The order of play and each level's number in its chapter.
   const ORDER = CHAPTERS.flatMap(c => c.levels), numOf = i => { const c = CHAPTERS.findIndex(c => c.levels.includes(i)); return `Box ${c + 1}, level ${CHAPTERS[c].levels.indexOf(i) + 1}`; }, after = i => ORDER[ORDER.indexOf(i) + 1], beast = t => t === 'l' || t === 'b';
-  const useSet = k => { Classic.on = k !== 'story'; Classic.folk = k === 'folk'; }; if (save.set === 'carved') save.set = 'folk'; useSet(save.set);
+  delete save.set;
   const keep = () => { try { localStorage.setItem('lamp-and-path', JSON.stringify(save)); } catch {} };
 
   // ---------- sound: wooden pieces on a board, with David's harp kept for cards and wins ----------
@@ -42,7 +42,7 @@
   // ---------- stage ----------
   let R;
   try { R = new T.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true }); }
-  catch { $('load').textContent = 'This game needs 3D graphics (WebGL), which this browser has turned off.'; throw new Error('no webgl'); }
+  catch { $('wait').innerHTML = '<p></p>'; $('wait').firstChild.textContent = 'This game needs 3D graphics (WebGL), which this browser has turned off.'; throw new Error('no webgl'); }
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   const lens = Lens(R), light = Light(R); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 1, 120);
@@ -86,7 +86,7 @@
   const TILT = Math.PI / 2 + .17, bed = i => { const n = s.g.length, gap = Math.min(1.85, (stage.w - .6) / n), big = s.g[i].t === 'g'; return new T.Vector3((i - (n - 1) / 2) * gap + (big ? 1.3 : .72), Pieces.FLOOR + (big ? .56 : .44), stage.zc + stage.w / 2 + (big ? 2.5 : 1.42)); };
   const lying = i => { const k = L.guards[i][0], side = k === 'p' || beast(k); return new T.Quaternion().setFromEuler(side ? new T.Euler(0, -.3, TILT, 'YXZ') : new T.Euler(k === 'g' ? -Math.PI / 2 - .06 : -TILT, 1.26, 0, 'YXZ')); };
   // Goliath falls on his face and lies where he stood, slanting between the paths. David has still to run to him and take his sword.
-  const fallen = i => { const g = s.g[i], p = stage.pos(g.n), n = stage.B.nodes[g.n], w = stage.B.nodes; let best = -1, a = .785; [.785, 2.356, 3.927, 5.498].forEach(q => { const dx = Math.sign(Math.sin(q)), dz = Math.sign(Math.cos(q)), me0 = w[s.p]; const v = Math.hypot(n.x + dx - me0.x, n.y + dz - me0.y) + (w.some(m => m.x === n.x + dx && m.y === n.y + dz) ? 0 : .6) - (n.x + dx < 0 || n.x + dx >= stage.B.W || n.y + dz < 0 || n.y + dz >= stage.B.H ? 9 : 0); if (v > best) { best = v; a = q; } }); return { p: new T.Vector3(p.x - Math.sin(a) * .55, Classic.on ? .73 : .6, p.z - Math.cos(a) * .55), q: new T.Quaternion().setFromEuler(new T.Euler(Math.PI / 2 + .13, a, 0, 'YXZ')), a }; };
+  const fallen = i => { const g = s.g[i], p = stage.pos(g.n), n = stage.B.nodes[g.n], w = stage.B.nodes; let best = -1, a = .785; [.785, 2.356, 3.927, 5.498].forEach(q => { const dx = Math.sign(Math.sin(q)), dz = Math.sign(Math.cos(q)), me0 = w[s.p]; const v = Math.hypot(n.x + dx - me0.x, n.y + dz - me0.y) + (w.some(m => m.x === n.x + dx && m.y === n.y + dz) ? 0 : .6) - (n.x + dx < 0 || n.x + dx >= stage.B.W || n.y + dz < 0 || n.y + dz >= stage.B.H ? 9 : 0); if (v > best) { best = v; a = q; } }); return { p: new T.Vector3(p.x - Math.sin(a) * .55, 0.6, p.z - Math.cos(a) * .55), q: new T.Quaternion().setFromEuler(new T.Euler(Math.PI / 2 + .13, a, 0, 'YXZ')), a }; };
   let zzz = [], dust, laid = null; // the sleepers' breath, and dust under a landing piece
 
   const ringG = new T.RingGeometry(.44, .54, 28).rotateX(-Math.PI / 2), discG = new T.CircleGeometry(.4, 24).rotateX(-Math.PI / 2), pawG = new T.CircleGeometry(.055, 7).rotateX(-Math.PI / 2), beamG = new T.PlaneGeometry(.34, Pieces.S - .5).rotateX(-Math.PI / 2);
@@ -130,7 +130,7 @@
   }
   const lambTurn = (o, to, dur, delay) => { const a = o.position, b = Math.atan2(to.x - a.x, to.z - a.z); if (Math.hypot(to.x - a.x, to.z - a.z) < .3) return; let y0; tween(dur, delay, k => { y0 ??= o.rotation.y; let d = b - y0; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; o.rotation.y = y0 + d * ease(k); }); };
   const dress = () => { if (L.heavy) { me.children[0].visible = !s.heavy; me.children[1].visible = !!s.heavy; } if (L.giant) { me.children[0].visible = s.over !== 'won'; me.children[1].visible = s.over === 'won'; } };
-  const onHim = () => new T.Vector3(laid.p.x + Math.sin(laid.a) * 1.25, Classic.on ? 1.13 : GoliathW.ready ? 1.14 : 1.02, laid.p.z + Math.cos(laid.a) * 1.25); // standing over the giant
+  const onHim = () => new T.Vector3(laid.p.x + Math.sin(laid.a) * 1.25, GoliathW.ready ? 1.14 : 1.02, laid.p.z + Math.cos(laid.a) * 1.25); // standing over the giant
   function place() { // put every piece where the rules say, with no movement
     tweens = [];
     const p = beside(stage.pos(s.p)); me.position.set(p.x, .05, p.z); me.scale.setScalar(1);
@@ -149,9 +149,9 @@
   function open(i, replay = []) {
     li = i; L = LEVELS[i]; save.last = i; keep();
     if (stage) { scene.remove(stage.g); stage.g.traverse(o => o.geometry?.dispose()); }
-    Classic.harp = L.map.some(q => q.includes('h')); stage = Pieces.board(L, i); scene.add(stage.g);
+    stage = Pieces.board(L, i); scene.add(stage.g);
     mood(stage.land, stage.lit);
-    me = new T.Group(); me.add(Pieces.david(L.spear, L.who === 'armour' ? 'young' : L.who)); if (L.heavy) me.add(Pieces.david(false, 'armour')); if (L.giant) me.add(Pieces.david(false, 'sword')); crowned = null; if (KingDavid.whole()) { crowned = Pieces.david(false, 'king'); crowned.visible = false; me.add(crowned); } me.rotation.y = KingDavid.on && KingDavid.ready ? -.3 : Math.PI; stage.g.add(me); // he greets the player, then turns to go
+    me = new T.Group(); me.add(Pieces.david(L.spear, L.who === 'armour' ? 'young' : L.who)); if (L.heavy) me.add(Pieces.david(false, 'armour')); if (L.giant) me.add(Pieces.david(false, 'sword')); crowned = null; if (KingFigure.here) { crowned = Pieces.david(false, 'king'); crowned.visible = false; me.add(crowned); } me.rotation.y = -.3; stage.g.add(me); // he greets the player, then turns to go
     men = L.guards.map(g => { const o = new T.Group(), w = Pieces.guard(g[0], L.army); w.userData.whole = true; o.add(w); stage.g.add(o); return o; }); // the outer group is moved and turned; the piece inside leans
     dust = Pieces.dustPool(); stage.g.add(dust); zzz = men.map(() => [0, 1, 2].map(() => { const o = new T.Sprite(zMat().clone()); o.visible = false; stage.g.add(o); return o; }));
     flock = (L.flock || []).map((_, k) => { const o = Pieces.companion(L.follow, k); o.rotation.y = .5 + k * 1.9; stage.g.add(o); return o; });
@@ -255,7 +255,7 @@
     R.setPixelRatio(pr); R.setSize(innerWidth, innerHeight, false); if (now) ease3(1); R.render(scene, cam);
     return photos[key];
   }
-  const portrait = k => (k === 'a' && (GreenArcher.ready || Archer.ready) || k === 't' && VioletGuard.ready || k === 's' && Soldier.ready || k === 'p' && GoldGuard.ready) ? photo(k, () => Pieces.guard(k, k === 'a'), { yaw: k === 'a' ? -.55 : .5, tilt: .12, dist: k === 'a' ? 5.6 : 4.9, y: k === 'a' ? 1 : .86 }) : KingDavid.on && KingDavid.ready && (k === 'david' || k === 'spear') ? photo(k, () => Pieces.david(k === 'spear'), { yaw: -.5, tilt: .1, dist: 5.4, y: .94 }) : Classic.on ? photo(k, () => k === 'donkey' || k === 'men' ? Pieces.companion(k, 0) : k === 'lamb' ? Pieces.lambPiece(0) : k === 'king' ? Pieces.king() : k === 'david' || k === 'spear' ? Pieces.david(k === 'spear') : Pieces.guard(k), k === 'g' ? { yaw: -.35, tilt: .2, dist: 8.6, y: 1.5 } : k === 'king' ? { yaw: .5, tilt: .7, dist: 5.4, y: .3, z: .1 } : !Classic.folk && (beast(k) || k === 'lamb' || k === 'donkey') ? { yaw: .72, tilt: .24, dist: k === 'lamb' ? 3.2 : 4.4, y: k === 'lamb' ? .5 : .68, z: .05 } : { yaw: -.4, tilt: .24, dist: 4.9, y: .82 }) : storyFace(k);
+  const portrait = k => (k === 'a' && GreenArcher.ready || k === 't' && VioletGuard.ready || k === 's' && Soldier.ready || k === 'p' && GoldGuard.ready) ? photo(k, () => Pieces.guard(k, k === 'a'), { yaw: k === 'a' ? -.55 : .5, tilt: .12, dist: k === 'a' ? 5.6 : 4.9, y: k === 'a' ? 1 : .86 }) : (k === 'david' || k === 'spear') ? photo(k, () => Pieces.david(k === 'spear'), { yaw: -.5, tilt: .1, dist: 5.4, y: .94 }) : storyFace(k);
   const storyFace = k => k === 'donkey' ? photo(k, () => Pieces.companion('donkey', 0), { yaw: .8, tilt: .2, dist: 4, y: .62 }) : k === 'men' ? photo(k, () => Pieces.companion('men', 0), { yaw: -.4, tilt: .12, dist: 3.3, y: 1 }) : k === 'g' ? photo(k, () => Pieces.goliath(), { yaw: -.35, tilt: .05, dist: GoliathW.ready ? 9.8 : 6, y: GoliathW.ready ? 1.95 : 1.75 }) : k === 'lamb' ? photo(k, () => Pieces.lambPiece(0), { yaw: .75, tilt: .2, dist: 3, y: .55 }) : beast(k) ? photo(k, () => Pieces.guard(k), { yaw: .72, tilt: .2, dist: 4.3, y: .56, z: .1 }) : k === 'king' ? photo(k, () => Pieces.king(), { yaw: .4, tilt: .95, dist: 3.4, y: .25, z: -.3 }) : k === 'spear' ? photo(k, () => Pieces.david(true), { dist: 5.6, y: .85 }) : photo(k, () => k === 'david' ? Pieces.david(false) : Pieces.guard(k), { yaw: -.45, tilt: .12, dist: k === 's' ? 3.5 : 3.2, y: k === 's' ? 1.14 : 1.04 }); // head and shoulders
   const scenePic = i => photo('level' + i, () => i === li && stage ? stage.g : Pieces.board(LEVELS[i], i).g, { yaw: -.35, tilt: .62, dist: 19, y: 0, z: -.6, w: 360, h: 300 });
   const pic = k => Cards.ICON[k] ? k : portrait(k);
@@ -289,14 +289,14 @@
     const n = LEVELS.filter((_, i) => won(i)).length;
     $('k-note').textContent = n === LEVELS.length ? 'You have every story card. Tap one to read it.' : `${n} of ${LEVELS.length} collected. Finish a level to win its card, then tap it to read.`;
     $('k-story').innerHTML = ORDER.map(i => [LEVELS[i], i]).map(([l, i]) => won(i) ? Cards.face({ suit: 'story', title: l.name, art: photos['level' + i], small: l.ref, tag: 'button', attr: `data-i="${i}" id="story-${i}"` }) : Cards.back(LAMP, numOf(i))).join('');
-    $('k-piece').innerHTML = Cards.PIECE.map(p => Cards.face({ suit: 'piece ' + p.k, title: p.title, art: portrait(p.k), text: p.text })).join('');
+    const faces = () => { $('k-piece').innerHTML = Cards.PIECE.map(p => Cards.face({ suit: 'piece ' + p.k, title: p.title, art: !LESSON[p.k] || Cast.here([LESSON[p.k]]) ? portrait(p.k) : '', text: p.text })).join(''); }; faces(); if (!Cast.here(Cast.faces)) Cast.bring(Cast.faces, () => { if (mode === 'deck') faces(); });
     $('k-help').innerHTML = Cards.HELP.map((h, i) => helpCard(h, i, 'button')).join('');
     show('deck'); $('deck').scrollTop = 0;
     // Photograph the missing places one at a time, so that the page stays quick.
-    const todo = LEVELS.map((_, i) => i).filter(i => won(i) && !photos['level' + i]); (function next() { const i = todo.shift(); if (i === undefined || mode !== 'deck' && mode !== 'one') return; const src = scenePic(i), w = $('story-' + i)?.querySelector('.win'); if (w) w.innerHTML = `<img alt="" src="${src}">`; setTimeout(next, 60); })();
+    const todo = LEVELS.map((_, i) => i).filter(i => won(i) && !photos['level' + i]); (function next() { const i = todo.shift(); if (i === undefined || mode !== 'deck' && mode !== 'one') return; Cast.bring(Cast.of(LEVELS[i])).then(() => { if (mode !== 'deck' && mode !== 'one') return; const src = scenePic(i), w = $('story-' + i)?.querySelector('.win'); if (w) w.innerHTML = `<img alt="" src="${src}">`; setTimeout(next, 60); }); })();
   }
   const read = html => { $('o-in').innerHTML = html + '<button class="big" id="b-put">Put it back</button>'; $('one').hidden = false; $('b-put').focus({ preventScroll: true }); };
-  $('k-story').onclick = e => { const c = e.target.closest('button'); if (!c) return; const i = +c.dataset.i, l = LEVELS[i]; read(Cards.face({ suit: 'story', title: l.name, art: scenePic(i), text: l.verse, small: l.ref })); };
+  $('k-story').onclick = e => { const c = e.target.closest('button'); if (!c) return; const i = +c.dataset.i, l = LEVELS[i]; bring(Cast.of(l), () => read(Cards.face({ suit: 'story', title: l.name, art: scenePic(i), text: l.verse, small: l.ref }))); };
   $('k-help').onclick = e => { const c = e.target.closest('button'); if (!c) return; const h = Cards.HELP[+c.dataset.i]; read(Cards.face({ suit: 'help', title: h.title, art: h.icon, text: h.verse, small: h.ref })); };
   $('one').onclick = () => { $('one').hidden = true; };
   $('b-deck').onclick = deck; $('b-shut').onclick = () => levels();
@@ -341,25 +341,21 @@
     const n = LEVELS.filter((_, i) => won(i)).length; $('b-deck').textContent = `Your cards: ${n} of ${LEVELS.length} story cards`;
     show('levels'); $('levels').scrollTop = 0;
   }
-  const start = (i, cards) => { busyCard++; show(''); open(i); if (cards) deal(); };
+  // Only the people of this level are fetched, the first time they are met; the next level's are fetched quietly while this one is played.
+  const LESSON = { s: 'soldier', p: 'goldguard', t: 'violet', a: 'greenarcher', g: 'goliath', men: 'robekit', king: 'saulkit', david: 'grown', spear: 'grown' };
+  const cast = i => { const l = LEVELS[i], q = new Set(Cast.of(l)); for (const c of [l.lesson, l.more]) if (c && !Cards.ICON[c[1]] && LESSON[c[1]]) q.add(LESSON[c[1]]); return [...q]; };
+  const ahead = i => { const n = after(i); if (n !== undefined) setTimeout(() => Cast.bring(cast(n)), 1500); };
+  let asked = 0;
+  const bring = (names, then) => { const my = ++asked; if (Cast.here(names)) return then(); const w = $('wait'), bar = w.querySelector('i'); bar.style.transform = 'scaleX(.06)'; w.hidden = false; Cast.bring(names, (n, all) => { if (my === asked) bar.style.transform = `scaleX(${n / all})`; }).then(() => { if (my !== asked) return; w.hidden = true; then(); }); };
+  const start = (i, cards) => bring(cast(i), () => { busyCard++; show(''); open(i); if (cards) deal(); ahead(i); });
   const sound = () => { [['b-sound', save.sound], ['b-music', save.music]].forEach(([id, on]) => { const b = $(id); b.setAttribute('aria-checked', on); b.querySelector('em').textContent = on ? 'On' : 'Off'; }); };
 
-  // ---------- settings: sound, music, and which set of pieces to play with ----------
+  // ---------- settings: sound and music ----------
   let backTo = 'title';
   function settings() {
     if (mode !== 'settings') backTo = mode; sound(); show('settings');
-    const held = { ...photos }; for (const k of ['story', 'classic']) { const im = $('set-' + k).querySelector('.shots'); if (im.children.length) continue; useSet(k); for (const q in photos) delete photos[q]; im.innerHTML = ['david', 's', 'l'].map(q => `<img alt="" src="${portrait(q)}">`).join(''); }
-    for (const q in photos) delete photos[q]; Object.assign(photos, held); useSet(save.set); ticks();
-  }
-  const ticks = () => ['story', 'classic', 'folk'].forEach(k => $('set-' + k).setAttribute('aria-checked', save.set === k));
-  function choose(k) { // change the pieces on the board where they stand; the level carries on from the same step
-    if (save.set === k) return;
-    if (k === 'folk' && !Folk.ready) { const w = $('set-folk').querySelector('small'), was = w.textContent; if (w.dataset.busy) return; w.dataset.busy = 1; w.textContent = 'Fetching the pieces…'; Folk.load().then(() => { w.textContent = was; delete w.dataset.busy; if (mode === 'settings') choose(k); }, () => { w.textContent = 'Could not be fetched. Tap to try again.'; delete w.dataset.busy; }); return; }
-    save.set = k; keep(); useSet(k); for (const q in photos) delete photos[q];
-    const m = [...acts], v0 = { ...view }; open(li, m); Object.assign(view, v0); if (acts.length < m.length) { const r = Engine.play(L, s, m.at(-1)); trail.push(s); acts.push(m.at(-1)); s = r.s; place(); } look(); ticks(); if (save.sound && wood) wood.pawn();
   }
   $('b-set').onclick = $('b-set2').onclick = () => { wake(); settings(); };
-  $('set-story').onclick = () => choose('story'); $('set-classic').onclick = () => choose('classic'); $('set-folk').onclick = () => choose('folk');
   $('b-done').onclick = () => show(backTo);
 
   $('b-play').onclick = () => { wake(); start(save.last || 0, true); };
@@ -468,10 +464,10 @@
       const u = time / 1000;
       stage.live.forEach((o, i) => { if (o.userData.tick) return o.userData.tick(u); const f = 1 + Math.sin(u * 9 + i * 2) * .06 + Math.sin(u * 23 + i) * .05; if (o.userData.flame) o.userData.flame.scale.setScalar(f); o.userData.base ??= o.userData.light.intensity; o.userData.light.intensity = o.userData.base * f; });
       if (stage.jar?.visible && !s.item) stage.jar.rotation.y = u; if (!tweens.length) for (const n in stage.fetch || {}) stage.fetch[n].position.y = .05 + (.5 + .5 * Math.sin(u * 2.4 + +n)) * .05;
-      dust.userData.tick(u); if (tweens.length === 0) me.scale.y = Classic.on ? 1 : 1 + Math.sin(u * 2.1) * .008;
+      dust.userData.tick(u); if (tweens.length === 0) me.scale.y = 1 + Math.sin(u * 2.1) * .008;
       if (!tweens.length) flock.forEach((o, i) => { const f = s.f[i]; if (f.k === -2) return; const h = Math.max(0, Math.sin(u * 1.1 + i * 2.6) - .93) / .07; o.position.y = .05 + (f.k === -1 && s.over !== 'taken' ? Math.abs(Math.sin(u * 9)) * h * .12 : 0); o.scale.y = 1 + Math.sin(u * 3 + i) * .01; }); // a waiting lamb skips to be noticed
       men.forEach((o, i) => { if (s.g[i].t === 'g' && s.g[i].z) return; // awake: a small breath. Asleep: a slow deep one, with a few Zs drifting up
-        const z = s.g[i].z && o.userData.down !== null; if (s.g[i].z) { const b = Classic.on ? 1 : 1 + Math.sin(u * 1.5 + i) * .014; o.scale.set(1, 1, z ? b : 1); } else o.scale.set(1, Classic.on ? 1 : 1 + Math.sin(u * 2.3 + i * 1.7) * .008, 1); // wood does not breathe
+        const z = s.g[i].z && o.userData.down !== null; if (s.g[i].z) { const b = 1 + Math.sin(u * 1.5 + i) * .014; o.scale.set(1, 1, z ? b : 1); } else o.scale.set(1, 1 + Math.sin(u * 2.3 + i * 1.7) * .008, 1); // wood does not breathe
         zzz[i].forEach((q, j) => { q.visible = !!z && !beast(s.g[i].t) && !L.slain; if (!q.visible) return; const k = (u * .22 + j / 3 + i * .19) % 1; q.position.set(o.position.x - 1.35 + Math.sin(k * 5 + i) * .1 + k * .2, Pieces.FLOOR + .55 + k * 1.1, o.position.z - .42); q.scale.setScalar(.16 + k * .2); q.material.opacity = Math.sin(k * Math.PI) * .9; });
       });
       marks.userData.pulse?.forEach(([m, b]) => { m.scale.setScalar(b * (1 + Math.sin(u * 4) * .06)); });
@@ -487,11 +483,12 @@
   // ---------- begin; a new version of the page puts you back where you were ----------
   const begin = d => {
     R.setSize(innerWidth, innerHeight, false); Pieces.px.value = R.domElement.height / 2 / Math.tan(Math.PI / 15);
-    $('load').hidden = true; sound(); show('title');
-    if (d && d.mode && d.mode !== 'title' && d.mode !== 'levels' && d.mode !== 'deck' && LEVELS[d.li]) { show(''); open(d.li, d.acts || []); } else open(Math.min(save.last || 0, LEVELS.length - 1));
+    sound(); show('title');
+    if (d && d.mode && d.mode !== 'title' && d.mode !== 'levels' && d.mode !== 'deck' && LEVELS[d.li] && Cast.here(cast(d.li))) { show(''); open(d.li, d.acts || []); } else open(first);
     requestAnimationFrame(frame);
   };
   window.claude?.hot?.snapshot(() => ({ li, acts, mode }));
   const enter = () => window.claude?.hot?.ready ? window.claude.hot.ready(begin) : begin(window.claude?.hot?.data ?? {});
-  const boot = () => { if (save.set === 'folk') Folk.load().catch(() => { save.set = 'story'; useSet('story'); }).then(enter); else enter(); }; KingDavid.load().then(() => Promise.all([Archer.load(), Braided.load(), Soldier.load(), GoldGuard.load(), VioletGuard.load(), GreenArcher.load(), PhilRed.load(), PhilGold.load(), PhilViolet.load(), GoliathW.load(), RobeKit.load(), SaulKit.load(), SamuelKit.load(), MichalKit.load(), KingDavid.loadAll()])).catch(() => {}).then(boot); // the carvings are fetched before the board is set out
+  const first = Math.min(save.last || 0, LEVELS.length - 1);
+  bring(['king', ...cast(first)], () => { enter(); ahead(first); }); // the king for the title screen, and the people of the level that lies behind it
 }
