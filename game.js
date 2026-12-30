@@ -76,7 +76,7 @@
   const turn = (o, d, dur, delay) => { let a, b; tween(dur, delay, k => { if (a === undefined) { a = o.rotation.y; b = facing(d); while (b - a > Math.PI) b -= 6.2832; while (b - a < -3.15) b += 6.2832; } o.rotation.y = a + (b - a) * ease(k); }); };
 
   function spotFor(i, g, all) { // guards who share a place stand side by side
-    const p = stage.pos(g.n); p.y = .05;
+    const p = stage.pos(g.n); p.y += .05;
     if (!s.over && g.n === s.p) { p.x += .4; p.z -= .16; return p; } // passing through David's hiding place
     const same = all.map((h, k) => [h, k]).filter(([h]) => !h.z && h.n === g.n);
     if (same.length > 1) { const k = same.findIndex(([, q]) => q === i), a = k / same.length * 6.283 + .8; p.x += Math.cos(a) * .3; p.z += Math.sin(a) * .3; }
@@ -96,12 +96,12 @@
     marks.clear(); marks.userData.pulse = [];
     const B = stage.B;
     s.g.forEach(g => {
-      if (g.q && !g.z) { const p = stage.pos(g.n), q = flat(ringG, '#c9a2ff', .95); q.position.set(p.x, .085, p.z); q.scale.setScalar(1.05); marks.add(q); }
+      if (g.q && !g.z) { const p = stage.pos(g.n), q = flat(ringG, '#c9a2ff', .95); q.position.set(p.x, p.y + .085, p.z); q.scale.setScalar(1.05); marks.add(q); }
       const seen = Engine.watch(B, g), side = g.t === 'b' && g.a < 0;
       seen.forEach((to, k) => {
         const a = stage.pos(side || !k ? g.n : seen[k - 1]), b = stage.pos(to), beam = flat(beamG, '#ff3d4f', .75), disc = flat(discG, '#ff3d4f', .7);
-        beam.position.set((a.x + b.x) / 2, .06, (a.z + b.z) / 2); if (Math.abs(a.x - b.x) > .1) beam.rotation.y = Math.PI / 2;
-        disc.position.set(b.x, .065, b.z); marks.add(beam, disc);
+        beam.position.set((a.x + b.x) / 2, (a.y + b.y) / 2 + .06, (a.z + b.z) / 2); if (a.y !== b.y) beam.visible = false; if (Math.abs(a.x - b.x) > .1) beam.rotation.y = Math.PI / 2;
+        disc.position.set(b.x, b.y + .065, b.z); marks.add(beam, disc);
       });
     });
     { const gm = stage.goal.userData; gm.on = !s.over && Engine.ready(L, s); gm.done = !!s.over; if (calm) gm.tick(0); } // the finish shines as soon as the way is open
@@ -124,7 +124,7 @@
   const beside = p => { if (shared()) { p.x -= .34; p.z += .12; } return p; };
   function lambSpot(f, i) {
     if (f.k === -2) { const h = s.g.findIndex(g => g.c === i), a = facing(s.g[h].d), q = spotFor(h, s.g[h], s.g); return new T.Vector3(q.x + Math.sin(a) * .62, .24, q.z + Math.cos(a) * .62); }
-    const p = stage.pos(f.n), ring = s.f.filter((q, k) => q.n === f.n && k < i).length; p.y = .05;
+    const p = stage.pos(f.n), ring = s.f.filter((q, k) => q.n === f.n && k < i).length; p.y += .05;
     if (s.over === 'won' && L.fold) { const a = 2.2 + i * 2.1; p.x += Math.sin(a) * .3; p.z += Math.cos(a) * .3; return p; }
     if (f.n === s.p) { p.x += .42 - ring * .8; p.z += .2 + ring * .1; } else if (ring) { p.x += .34; p.z += .2; } return p;
   }
@@ -133,11 +133,11 @@
   const onHim = () => new T.Vector3(laid.p.x + Math.sin(laid.a) * 1.25, GoliathW.ready ? 1.14 : 1.02, laid.p.z + Math.cos(laid.a) * 1.25); // standing over the giant
   function place() { // put every piece where the rules say, with no movement
     tweens = [];
-    const p = beside(stage.pos(s.p)); me.position.set(p.x, .05, p.z); me.scale.setScalar(1);
+    const p = beside(stage.pos(s.p)); me.position.set(p.x, p.y + .05, p.z); me.scale.setScalar(1);
     s.g.forEach((g, i) => { const o = men[i]; o.scale.setScalar(1); if (g.z && g.t === 'g') { laid ||= fallen(i); o.scale.setScalar(1); o.position.copy(laid.p); o.quaternion.copy(laid.q); o.userData.down = null; return; } if (g.t === 'g') laid = null; o.position.copy(g.z ? bed(i) : spotFor(i, g, s.g)); if (g.z) o.quaternion.copy(lying(i)); else o.rotation.set(0, facing(g.d), 0, 'YXZ'); o.userData.down = g.z ? 0 : null; });
     flock.forEach((o, i) => { o.position.copy(lambSpot(s.f[i], i)); });
     if (stage.jar) stage.jar.visible = !s.item;
-    dress(); Object.entries(stage.fetch || {}).forEach(([n, o]) => { o.visible = !(s.got >> stage.B.fetch.indexOf(+n) & 1); o.scale.setScalar(1); o.rotation.y = 0; o.position.copy(stage.pos(+n)).setY(.05); });
+    dress(); Object.entries(stage.fetch || {}).forEach(([n, o]) => { o.visible = !(s.got >> stage.B.fetch.indexOf(+n) & 1); o.scale.setScalar(1); o.rotation.y = 0; o.position.copy(stage.pos(+n)); o.position.y += .05; });
     Object.entries(stage.piles || {}).forEach(([n, o]) => o.visible = !(s.used >> stage.B.stones.indexOf(+n) & 1));
     mark(); hud();
   }
@@ -177,10 +177,10 @@
     const was = s; trail.push(was); acts.push(a); s = r.s; hintAct = null;
     let wait = 0; pick = -1;
     if (a.to !== undefined) {
-      const p = beside(stage.pos(s.p)); p.y = .05; const d = stage.B.nodes[was.p].n.indexOf(a.to);
+      const p = beside(stage.pos(s.p)); p.y += .05; const d = stage.B.nodes[was.p].n.indexOf(a.to);
       turn(me, d, 170, 0); slide(me, p, 270, 40, .12); wait = 215;
       const into = stage.B.nodes[s.p].k === 'b', from = stage.B.nodes[was.p].k === 'b'; if (into) piece('leaves', 70, me, 1); else { if (from) piece('leaves', 0, me, .5); piece('pawn', 0, me); }
-      tween(1, 270, () => {}, () => { if (!into) dust.userData.puff({ x: p.x, y: .05, z: p.z }, .8); });
+      tween(1, 270, () => {}, () => { if (!into) dust.userData.puff({ x: p.x, y: p.y, z: p.z }, .8); });
     }
     for (const e of r.ev) {
       if (e.e === 'card') { [523, 784, 1047].forEach((f, i) => note(f, i * .07, .18, 1.4)); const q = flat(ringG, '#5dffe0', 1); q.position.set(me.position.x, .1, me.position.z); stage.g.add(q); tween(700, 0, k => { q.scale.setScalar(.8 + k * 3); q.material.opacity = 1 - k; }, () => stage.g.remove(q)); }
@@ -211,9 +211,9 @@
         piece('thud', 1450, o); [0, 7, 12, 16].forEach((n, i) => note(196 * 2 ** (n / 12), 1.7 + i * .13, .26, 2.4)); said = 'He is down! Run to him and take his own sword.'; }
       if (e.e === 'join' && L.follow) gather();
       if (e.e === 'join') { const o = flock[e.i]; tween(420, 160, k => { o.position.y = .05 + Math.abs(Math.sin(k * Math.PI * 2)) * .22 * (1 - k * .4); }); if (!L.follow) piece('bleat', 160, o); note(784, .2, .08, .8); note(1175, .3, .07, .9); }
-      if (e.e === 'taken') { const o = men[e.i], q = stage.pos(s.f[e.j].n); q.y = .05; slide(o, o.position.clone().lerp(q, .62).setY(.05), 220, wait + 40); piece('growl', wait, o, 1.2); piece('bleat', wait + 160, flock[e.j], .8); }
+      if (e.e === 'taken') { const o = men[e.i], q = stage.pos(s.f[e.j].n); q.y = p.y + .05; slide(o, o.position.clone().lerp(q, .62).setY(.05), 220, wait + 40); piece('growl', wait, o, 1.2); piece('bleat', wait + 160, flock[e.j], .8); }
       if (e.e === 'item') { const j = stage.jar; tween(380, 120, k => { j.position.y = .05 + k * 1.3; j.scale.setScalar(1 - k * .9); }, () => { j.visible = false; j.scale.setScalar(1); j.position.y = .05; }); sfx.item(); }
-      if (e.e === 'seen') { const o = men[e.i], p = stage.pos(s.p), q = o.position.clone().lerp(p, .62); q.y = .05; slide(o, q, 200, wait + 60, 0); piece('slide', wait + 60, o, 1.2); }
+      if (e.e === 'seen') { const o = men[e.i], p = stage.pos(s.p), q = o.position.clone().lerp(p, .62); q.y = p.y + .05; slide(o, q, 200, wait + 60, 0); piece('slide', wait + 60, o, 1.2); }
     }
     if (a.to !== undefined) s.f.forEach((f, i) => { const o = flock[i], w = was.f[i]; if (w.k < 0 && f.k === -1) return; const p = lambSpot(f, i), go = p.distanceTo(o.position); if (go < .02) return; if (f.k === -2) { lambTurn(o, p, 160, wait); slide(o, p, 230, wait, .1); return; } const d = 70 + (f.k + 1) * 55; lambTurn(o, p, 120, d); slide(o, p, 200, d, go > .8 ? .13 : 0); if (go > .8) piece('pawn', d + 40, o); });
     const walkers = s.over ? 0 : s.g.filter((g, i) => !g.z && g.n !== was.g[i].n).length, loud = 1 / Math.sqrt(walkers || 1); let turned = 0;

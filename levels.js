@@ -179,6 +179,27 @@ const LEVELS = [
     tip: 'This time the way opens only when every Philistine is down. Then go to Michal.',
     story: 'Saul asked a price of one hundred Philistines. David and his men went out and brought back two hundred.',
     verse: 'And Saul gave him Michal his daughter to wife.', ref: '1 Samuel 18:27' },
+  // The builder's board: a trial of the palace set. plan.lay: [piece, square across, square deep, quarter turns, options]; plan.ring: the walls round the edge.
+  { name: 'The builder’s board', land: 'palace', who: 'young', back: [], gaps: { T: 'jars' }, par: 12,
+    map: ['o-o-o-E-o   o', '|   | | |   |', 'o T o-o-o T o', '|     |     |', 'o-o-o o o-o-o', '  | | | | |  ', '  o o-o-o o  ', '  |       |  ', '  o       o  ', '  |       |  ', 'T o   T   o T', '  |       |  ', 'o-o-o-S-o-o-o'], guards: [['p', 5, 2, 2]],
+    plan: { ring: { back: [[1, 2], [8, 3], [1, 2]], left: [[1, 2], [3, 3], [1, 2]], right: [[1, 2], [8, 3], [1, 2]], front: [[14, 7, { h: 12 }]] },
+      lay: [[5, 2, 0, 0, { W: 3, D: 2, paint: true }], [4, 3, 2], [5, 0, 0, 0, { W: 1, D: 1, paint: true }], [10, 1, 0, 1, { L: 1, paint: true }], [4, 0, 1], [46, 6, 0, 0, { paint: true }], [47, 5, 0, 0, { L: 1, paint: true }], [53, 1, 3, 1, { paint: true }], [53, 5, 3, 1, { paint: true }], [49, 0, 4, 1, { L: 1 }], [49, 2, 4, 1, { L: 3 }], [49, 6, 4, 1, { L: 1 }], [34, 2, 2, 1, { paint: true }], [64, 3, 3, 0, { paint: true }], [66, 5, 6], [65, 4, 5]] },
+    lesson: ['The gold guard', 'p'],
+    tip: 'A trial board, built only from the palace set. Walk over the bridges and up the steps.',
+    story: 'Every wall, stair and bridge here comes from one box of pieces.',
+    verse: 'And David came to Saul, and stood before him.', ref: '1 Samuel 16:21' },
+  { name: 'The shepherd’s hills', land: 'grass', who: 'young', back: [], par: 8,
+    map: ['             ', '             ', '             ', '             ', 'o-o-o        ', '|            ', 'o         E  ', '|         |  ', 'o-o-o     o  ', '  |       |  ', '  o-o-o-o-o  ', '  |       |  ', 'S-o-o-o-o-o-o'], guards: [['b', 2, 2, 3]],
+    plan: { hills: true, lay: [[87, 0, 0], [84, 2, 0], [73, 5, 0], [88, 5, 1], [78, 0, 2], [85, 4, 2], [79, 3, 2, 0, { L: 3, banks: false }], [83, 2, 5], [82, 2, 6], [86, 7, 5, 1, { L: 2 }], [86, 0, 5, 1, { L: 1 }]] },
+    lesson: ['The bear', 'b'], tip: 'A trial board, built only from the hill set. Cross by the ford or the timber bridge.',
+    story: 'Every rock, stream and wall here comes from one box of pieces.',
+    verse: 'He maketh me to lie down in green pastures: he leadeth me beside the still waters.', ref: 'Psalm 23:2' },
+  { name: 'The hills in summer', land: 'desert', who: 'young', back: [], par: 6,
+    map: ['             ', '             ', '  E          ', '  |          ', '  o       o  ', '  |       |  ', 'o-o-o-o-o-o-o', '|     |   |  ', 'o     o   o  ', '|     |   |  ', 'o     o   o  ', '|     |   |  ', 'S-o-o-o-o-o-o'], guards: [['b', 5, 2, 2]],
+    plan: { hills: true, dry: true, lay: [[75, 0, 0], [73, 3, 0, 0, { L: 2 }], [73, 5, 0, 0, { L: 2 }], [76, 4, 2], [74, 2, 4, 0, { h: 26 }], [86, 1, 4, 1, { L: 2 }], [88, 0, 2, 1]] },
+    lesson: ['The bear', 'b'], tip: 'The same pieces in the dry season. The cave is at the top.',
+    story: 'When the rains stop, the hills turn to gold.',
+    verse: 'Saul went to seek David and his men upon the rocks of the wild goats.', ref: '1 Samuel 24:2' },
 ];
 // The boxes and the order of play. Levels keep their number in the list above, so saved lamps stay with them.
 const CHAPTERS = [
@@ -189,6 +210,7 @@ const CHAPTERS = [
   { name: 'The king’s rival', parts: [
     { name: 'The Philistine raids', ref: '1 Samuel 18', levels: [25, 26, 27] },
     { name: 'The spear and the jug', ref: '1 Samuel 26', levels: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }] },
+  { name: 'Building trials', parts: [{ name: 'Saul’s house, from the palace set', ref: '1 Samuel 16', levels: [28] }, { name: 'The Judean hills', ref: 'Psalm 23', levels: [29, 30] }] }, // only in the private test copy
 ];
 CHAPTERS.forEach(c => { c.levels = c.parts.flatMap(p => p.levels); });
 for (const i of [10, 11, 12, 13, 14, 15, 16]) LEVELS[i].who = 'young';
