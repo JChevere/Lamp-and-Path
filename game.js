@@ -62,7 +62,7 @@
   scene.fog = new T.Fog('#2a1c48', 30, 90); // distance falls away into violet; frame() keeps the board itself clear
   const planks = Pieces.floor(); scene.add(planks);
 
-  const ANGLES = [[-.2, .9, 'front'], [-.78, .8, 'left'], [.7, .8, 'right'], [0, 1.48, 'above']]; // turn, tilt, name
+  const ANGLES = [[-.3, .9, 'front'], [-.78, .8, 'left'], [.7, .8, 'right'], [0, 1.48, 'above']]; // turn, tilt, name
   let stage, L, li = 0, s, trail = [], acts = [], me, men = [], flock = [], marks, tweens = [], hintAct = null, busyCard = 0, pick = -1, mode = 'title', crowned = null, now = null, goal = null;
   const view = { i: 0, zoom: 1, yaw: 0, tilt: 0, x: 0, z: 0, free: false }, clamp = (a, lo, hi) => Math.max(lo, Math.min(hi, a));
 
@@ -72,6 +72,8 @@
   const flush = () => { const a = tweens; tweens = []; a.forEach(t => { t.fn(1); t.end?.(); }); };
   const ease = k => 1 - (1 - k) ** 3;
   const slide = (o, to, dur, delay, hop = 0) => { let from; tween(dur, delay, k => { from ||= o.position.clone(); const e = ease(k); o.position.lerpVectors(from, to, e); o.position.y = to.y * e + from.y * (1 - e) + Math.sin(Math.PI * e) * hop; }); };
+  // a ladder: over to its foot, straight up (or down), and over the edge
+  const climb = (o, to, dur, delay) => { let from; tween(dur, delay, k => { from ||= o.position.clone(); const up = to.y > from.y, a = up ? .36 : .64, t = k < .22 ? k / .22 * a : k < .8 ? a : a + (k - .8) / .2 * (1 - a), v = Math.min(1, Math.max(0, (k - .2) / .62)); o.position.lerpVectors(from, to, t); o.position.y = from.y + (to.y - from.y) * v + Math.abs(Math.sin(v * Math.PI * 3)) * .03; }); };
   const facing = d => Math.PI - d * Math.PI / 2;
   const turn = (o, d, dur, delay) => { let a, b; tween(dur, delay, k => { if (a === undefined) { a = o.rotation.y; b = facing(d); while (b - a > Math.PI) b -= 6.2832; while (b - a < -3.15) b += 6.2832; } o.rotation.y = a + (b - a) * ease(k); }); };
 
@@ -147,16 +149,16 @@
   }
   let zTex; const zMat = () => { zTex ||= Pieces.thin(64, 64, (x, y) => { let d = 9; for (const [a, b, c, e] of [[18, 48, 46, 48], [46, 48, 18, 16], [18, 16, 46, 16]]) { const X = x * 64 - a, Y = y * 64 - b, p = c - a, q = e - b, k = Math.max(0, Math.min(1, (X * p + Y * q) / (p * p + q * q))); d = Math.min(d, Math.hypot(X - p * k, Y - q * k)); } return [255, 255, 255, 5 - d]; }); return new T.SpriteMaterial({ map: zTex, color: '#e6dcff', transparent: true, depthWrite: false, fog: false }); };
   function open(i, replay = []) {
-    li = i; L = LEVELS[i]; save.last = i; keep();
+    endIntro(); li = i; L = LEVELS[i]; save.last = i; keep();
     if (stage) { scene.remove(stage.g); stage.g.traverse(o => o.geometry?.dispose()); }
     stage = Pieces.board(L, i); scene.add(stage.g);
     mood(stage.land, stage.lit);
     me = new T.Group(); me.add(Pieces.david(L.spear, L.who === 'armour' ? 'young' : L.who)); if (L.heavy) me.add(Pieces.david(false, 'armour')); if (L.giant) me.add(Pieces.david(false, 'sword')); crowned = null; if (KingFigure.here) { crowned = Pieces.david(false, 'king'); crowned.visible = false; me.add(crowned); } me.rotation.y = -.3; stage.g.add(me); // he greets the player, then turns to go
-    men = L.guards.map(g => { const o = new T.Group(), w = Pieces.guard(g[0], L.army); w.userData.whole = true; o.add(w); stage.g.add(o); return o; }); // the outer group is moved and turned; the piece inside leans
+    men = L.guards.map((g, i) => { const o = new T.Group(), w = Pieces.guard(g[0], L.army, (L.she ? 1 : 0) + L.guards.slice(0, i).filter(q => q[0] === g[0]).length); w.userData.whole = true; o.add(w); stage.g.add(o); return o; }); // the outer group is moved and turned; the piece inside leans
     dust = Pieces.dustPool(); stage.g.add(dust); zzz = men.map(() => [0, 1, 2].map(() => { const o = new T.Sprite(zMat().clone()); o.visible = false; stage.g.add(o); return o; }));
     flock = (L.flock || []).map((_, k) => { const o = Pieces.companion(L.follow, k); o.rotation.y = .5 + k * 1.9; stage.g.add(o); return o; });
      
-    marks = new T.Group(); stage.g.add(marks); view.zoom = 1; view.yaw = view.x = view.z = 0; view.free = false;
+    marks = new T.Group(); stage.g.add(marks); view.zoom = 1; view.yaw = view.x = view.z = 0; view.free = false; pane = null; lean = 0;
     s = Engine.init(L); trail = []; acts = []; hintAct = null;
     for (const a of replay) { if (a.back) { if (trail.length) s = { ...trail.pop(), cards: s.cards | 8 }; acts.push(a); continue; } const r = Engine.play(L, s, a); if (!r || r.s.over) break; trail.push(s); acts.push(a); s = r.s; }
     place(); if (mode !== 'title') { const g = aim(stage.whole); now = { ...g, dist: g.dist * 1.12 }; } look(); // start on the whole board, then glide in to the paths
@@ -171,14 +173,14 @@
   }
 
   // ---------- one turn ----------
-  function act(a) {
+  function act(a) { endIntro();
     const r = Engine.play(L, s, a); if (!r) return;
     wake(); flush(); said = '';
     const was = s; trail.push(was); acts.push(a); s = r.s; hintAct = null;
     let wait = 0; pick = -1;
     if (a.to !== undefined) {
       const p = beside(stage.pos(s.p)); p.y += .05; const d = stage.B.nodes[was.p].n.indexOf(a.to);
-      turn(me, d, 170, 0); slide(me, p, 270, 40, .12); wait = 215;
+      turn(me, d, 170, 0); Math.abs(p.y - me.position.y) > .7 ? climb(me, p, 620, 40) : slide(me, p, 270, 40, .12); wait = 215;
       const into = stage.B.nodes[s.p].k === 'b', from = stage.B.nodes[was.p].k === 'b'; if (into) piece('leaves', 70, me, 1); else { if (from) piece('leaves', 0, me, .5); piece('pawn', 0, me); }
       tween(1, 270, () => {}, () => { if (!into) dust.userData.puff({ x: p.x, y: p.y, z: p.z }, .8); });
     }
@@ -219,7 +221,7 @@
     const walkers = s.over ? 0 : s.g.filter((g, i) => !g.z && g.n !== was.g[i].n).length, loud = 1 / Math.sqrt(walkers || 1); let turned = 0;
     s.g.forEach((g, i) => { const w = was.g[i]; if (g.z || s.over) return; if (g.n !== w.n) piece('slide', wait + i * 14, men[i], loud); else if (g.d !== w.d && turned++ < 2) { piece('swivel', wait, men[i], .8); if (g.t === 'b' && Math.random() < .3) piece('growl', wait + 80, men[i], .3); } if (g.d !== w.d) turn(men[i], g.d, 150, wait + (g.n !== w.n ? 110 : 0)); slide(men[i], spotFor(i, g, s.g), 250, wait, g.n !== w.n ? .09 : 0); }); // soldiers slide, they are not lifted
     if (a.to === undefined && !s.over) { const p = beside(stage.pos(s.p)); p.y = me.position.y; if (p.distanceTo(me.position) > .02) slide(me, p, 200, wait); }
-    mark(); hud(); view.free = false; if (view.zoom > 1.25 || r.ev.some(e => e.e === 'sleep' || e.e === 'fell')) { if (r.ev.some(e => e.e === 'fell')) { view.zoom = 1; view.x = view.z = 0; } look(); }
+    mark(); hud(); view.free = false; const side = lean; if (view.zoom > 1.25 || big() || sway() !== side || r.ev.some(e => e.e === 'sleep' || e.e === 'fell')) { if (r.ev.some(e => e.e === 'fell')) { view.zoom = 1; view.x = view.z = 0; } look(); }
     const mine = ++busyCard;
     if (s.over) setTimeout(() => mine === busyCard && (s.over === 'won' ? win() : lose()), calm ? 60 : L.giant && s.over === 'won' ? 3000 : 620);
     if (s.over === 'seen' || s.over === 'taken') setTimeout(() => sfx.seen(), wait);
@@ -233,7 +235,7 @@
 
   // The Restored card: takes back one step, once per try, and stays played.
   const canBack = () => trail.length > 0 && !(s.cards >> 3 & 1);
-  function restore() { if (!canBack()) return; const used = s.cards | 8, was = s.over; busyCard++; s = { ...trail.pop(), cards: used }; acts.push({ back: 1 }); hintAct = null; show(''); place(); [392, 523, 659, 784].forEach((f, k) => note(f, k * .08, .16, 1.5)); const q = flat(ringG, '#5dffe0', 1), p = stage.pos(s.p); q.position.set(p.x, .1, p.z); stage.g.add(q); tween(800, 0, k => { q.scale.setScalar(3.6 - k * 2.8); q.material.opacity = 1 - k; }, () => stage.g.remove(q)); const h = trail.at(-1); if (h && h.p !== s.p) me.rotation.y = facing(stage.B.nodes[h.p].n.indexOf(s.p)); }
+  function restore() { if (!canBack()) return; const used = s.cards | 8, was = s.over; busyCard++; s = { ...trail.pop(), cards: used }; acts.push({ back: 1 }); hintAct = null; show(''); place(); look(); [392, 523, 659, 784].forEach((f, k) => note(f, k * .08, .16, 1.5)); const q = flat(ringG, '#5dffe0', 1), p = stage.pos(s.p); q.position.set(p.x, .1, p.z); stage.g.add(q); tween(800, 0, k => { q.scale.setScalar(3.6 - k * 2.8); q.material.opacity = 1 - k; }, () => stage.g.remove(q)); const h = trail.at(-1); if (h && h.p !== s.p) me.rotation.y = facing(stage.B.nodes[h.p].n.indexOf(s.p)); }
   function hint() {
     if (s.over) return;
     const r = Engine.solve(L, s); hintAct = r && r.path[0]; mark();
@@ -347,7 +349,7 @@
   const ahead = i => { const n = after(i); if (n !== undefined) setTimeout(() => Cast.bring(cast(n)), 1500); };
   let asked = 0;
   const bring = (names, then) => { const my = ++asked; if (Cast.here(names)) return then(); const w = $('wait'), bar = w.querySelector('i'); bar.style.transform = 'scaleX(.06)'; w.hidden = false; Cast.bring(names, (n, all) => { if (my === asked) bar.style.transform = `scaleX(${n / all})`; }).then(() => { if (my !== asked) return; w.hidden = true; then(); }); };
-  const start = (i, cards) => bring(cast(i), () => { busyCard++; show(''); open(i); if (cards) deal(); ahead(i); });
+  const start = (i, cards) => bring(cast(i), () => { busyCard++; show(''); open(i); if (cards) { opening(); deal(); } ahead(i); });
   const sound = () => { [['b-sound', save.sound], ['b-music', save.music]].forEach(([id, on]) => { const b = $(id); b.setAttribute('aria-checked', on); b.querySelector('em').textContent = on ? 'On' : 'Off'; }); };
 
   // ---------- settings: sound and music ----------
@@ -378,23 +380,26 @@
   // Is this point of the screen on the floor, off the board and its box?
   const ray = new T.Raycaster(), hit = new T.Vector3(), ground = new T.Plane(new T.Vector3(0, 1, 0), 0);
   const offBoard = (x, y) => { ray.setFromCamera({ x: x / innerWidth * 2 - 1, y: 1 - y / innerHeight * 2 }, cam); if (!ray.ray.intersectPlane(ground, hit)) return true; const m = stage.w / 2 + .45, c = (stage.whole[0].z + stage.whole[1].z) / 2; return Math.abs(hit.x) > m || Math.abs(hit.z - c) > m; };
-  let floor = null;
+  let floor = null, held = 0;
   V.oncontextmenu = e => e.preventDefault();
   V.onpointerdown = e => {
+    endIntro();
     fingers.set(e.pointerId, [e.clientX, e.clientY]); try { V.setPointerCapture(e.pointerId); } catch {}
-    if (fingers.size === 2) { down = null; grip = two(); } else if (e.button === 2) grip = { mouse: 1, x: e.clientX, y: e.clientY }; else if (fingers.size === 1) { down = [e.clientX, e.clientY]; floor = offBoard(...down) ? { side: e.clientY > px(s.p, 1)[1] ? -1 : 1 } : null; }
+    if (fingers.size === 2) { down = null; grip = two(); } else if (e.button === 2) grip = { mouse: 1, x: e.clientX, y: e.clientY }; else if (fingers.size === 1) { down = [e.clientX, e.clientY]; held = performance.now(); floor = offBoard(...down) ? { side: e.clientY > px(s.p, 1)[1] ? -1 : 1 } : null; }
   };
   V.onpointermove = e => {
     if (!fingers.has(e.pointerId)) return; fingers.set(e.pointerId, [e.clientX, e.clientY]); if (!stage) return;
     // One finger on the floor turns the board like a turntable; up and down tilts it.
     if (floor && down && !grip && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) { grip = { mouse: 1, side: floor.side, x: e.clientX, y: e.clientY }; down = null; }
+    // On the board a quick flick is a step; a slower drag that did not begin at David looks around.
+    if (down && !grip && !floor && !s.aim && performance.now() - held > 260 && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) { const [a, b] = px(s.p); if (Math.hypot(down[0] - a, down[1] - b) > 80) { grip = { mouse: 1, x: e.clientX, y: e.clientY }; down = null; } }
     if (!grip) return;
-    if (grip.mouse) { const base = ANGLES[view.i][1]; view.yaw += (e.clientX - grip.x) * .0065 * (grip.side || -1); view.tilt = clamp(view.tilt + (e.clientY - grip.y) * .0045, .5 - base, 1.5 - base); grip.x = e.clientX; grip.y = e.clientY; look(); return; }
+    if (grip.mouse) { const base = ANGLES[view.i][1]; view.yaw += (e.clientX - grip.x) * .0065 * (grip.side || -1); view.tilt = clamp(view.tilt + (e.clientY - grip.y) * .0045, .2 - base, 1.5 - base); grip.x = e.clientX; grip.y = e.clientY; look(); return; }
     if (fingers.size !== 2) return;
     const q = two(); let turn = q.r - grip.r; if (turn > Math.PI) turn -= 2 * Math.PI; if (turn < -Math.PI) turn += 2 * Math.PI;
     zoomTo(view.zoom * q.d / Math.max(20, grip.d)); view.yaw += turn; slidePx(q.x - grip.x, q.y - grip.y); grip = q; look();
   };
-  const lift = e => { fingers.delete(e.pointerId); if (grip && !fingers.size) grip = null; };
+  const lift = e => { fingers.delete(e.pointerId); if (grip && !fingers.size) { grip = null; letGo(); } };
   V.onpointercancel = e => { lift(e); down = null; };
   V.onpointerup = e => {
     const was = down; down = null; lift(e); if (!was || mode !== 'play' || s.over) return;
@@ -420,27 +425,55 @@
   });
 
   // ---------- camera ----------
-  function aim(points) { // the closest view at this angle that keeps the given points clear of the words on screen
-    const w = innerWidth, h = innerHeight, cover = mode === 'title', [y0, p0] = ANGLES[cover ? 0 : view.i], yaw = y0 + view.yaw, tilt = clamp(p0 + view.tilt, .5, 1.5);
+  // The camera stays close: it shows NEAR stops across, and travels with David without passing the edge of the board. Pinching out shows the whole board.
+  const NEAR = 3.7; let pane = null, lean = 0;
+  // The camera leans over the side of the board David is on, and swings across when he crosses. Let go of the board and it glides back to him.
+  const sway = () => { const B = stage.B, x = B.nodes[s.p].x, m = (B.W - 1) / 2; if (!lean) lean = -1; if (x >= m + 1) lean = 1; else if (x <= m - 1) lean = -1; return lean; };
+  const letGo = () => { view.yaw = view.tilt = view.x = view.z = 0; view.zoom = 1; view.free = false; if (stage && mode === 'play') look(); };
+  const big = () => stage && mode !== 'title' && (stage.B.W > NEAR || stage.B.H > NEAR);
+  function closeUp() {
+    const B = stage.B, at = B.nodes[s.p], S = 1.6, w = Math.min(B.W, NEAR), h = Math.min(B.H, NEAR), go = (o, p, n, v) => { const m = (n - v) / 2, c = p - (n - 1) / 2, k = .35; return clamp(o === null ? c : clamp(o, c - k, c + k), -m, m); };
+    pane = { x: go(pane && pane.x, at.x, B.W, w), y: go(pane && pane.y, at.y, B.H, h) };
+    const cx = pane.x * S, cz = pane.y * S, a = (w - 1) / 2 * S + .68, b = (h - 1) / 2 * S + .68, up = Math.max(0, stage.pos(s.p).y), P = [];
+    for (const q of [-1, 1]) P.push(new T.Vector3(cx + q * a, up * .5, cz + b), new T.Vector3(cx + q * a, up * .5, cz - b), new T.Vector3(cx + q * (a - .4), 1.6 + up * .5, cz - b + .7));
+    return [P, cx];
+  }
+  // A level opens low and close on what David must reach, flies over the board to him, and then the path draws itself from his feet. A touch skips it.
+  let intro = null;
+  const drawPath = k => stage.road.forEach(o => { const q = o.geometry, n = q.index ? q.index.count : q.attributes.position.count; q.setDrawRange(0, k >= 1 ? Infinity : Math.floor(n * Math.max(0, k) / 3) * 3); });
+  function opening() {
+    const B = stage.B, gi = L.guards.findIndex(q => q[0] === 'g'), at = gi >= 0 ? men[gi].position : B.exit >= 0 ? stage.pos(B.exit) : null; if (calm || !at) return;
+    const from = { yaw: 0, tilt: .4, dist: 15, x: at.x * .9, z: at.z + .2, h: at.y + .7, ox: 0, oy: 0 }, eye = new T.Vector3(at.x, at.y + .5, at.z), way = at.x > 0 ? .42 : -.42, look1 = new T.Raycaster(), solid = []; for (const o of stage.g.children) if (o !== marks && o !== men[gi]) o.traverse(q => { if (q.isMesh && q.visible && !q.material.transparent) solid.push(q); });
+    stage.g.updateMatrixWorld(true); // the first of these views with nothing standing in front of the goal
+    for (const [y, t] of [[way, .4], [-way, .4], [way, .62], [-way, .62], [0, .8], [way, 1.05]]) { from.yaw = y; from.tilt = t; setCam(from); look1.set(cam.position, eye.clone().sub(cam.position).normalize()); look1.far = cam.position.distanceTo(eye) - 1; if (!look1.intersectObjects(solid, false).length) break; }
+    intro = { t: 0, from }; now = { ...from }; marks.visible = false; drawPath(0); ease3(1);
+  }
+  function endIntro() { if (!intro) return; intro = null; marks.visible = true; drawPath(1); }
+  function playIntro(time) {
+    if (mode !== 'play') return ease3(1); intro.t ||= time; marks.visible = false; const t = (time - intro.t) / 1000, k = clamp((t - 1) / 2.6, 0, 1), e = k * k * k * (k * (k * 6 - 15) + 10);
+    for (const q in goal) now[q] = intro.from[q] + (goal[q] - intro.from[q]) * e; drawPath((t - 3) / 1.1); ease3(1); if (t > 4.1) endIntro();
+  }
+  function aim(points, x = 0) { // the closest view at this angle that keeps the given points clear of the words on screen
+    const w = innerWidth, h = innerHeight, cover = mode === 'title', [y0, p0] = ANGLES[cover ? 0 : view.i], yaw = (cover || view.i ? y0 : Math.abs(y0) * sway()) + view.yaw, tilt = clamp(p0 + view.tilt, .2, 1.5);
     const topPx = cover ? h * .2 : h < 560 ? 60 : 116, botPx = cover ? 205 : h < 560 ? 90 : 175, lo = -1 + 2 * botPx / h, hi = 1 - 2 * topPx / h;
-    const zs = points.filter(p => p.y > -1 || cover).map(p => p.z), x = 0, z = (Math.min(...zs) + Math.max(...zs)) / 2; cam.aspect = w / h; cam.clearViewOffset();
+    const zs = points.filter(p => p.y > -1 || cover).map(p => p.z), z = (Math.min(...zs) + Math.max(...zs)) / 2; cam.aspect = w / h; cam.clearViewOffset();
     for (let dist = 7; ; dist *= 1.02) {
       setCam({ yaw, tilt, dist, x, z });
       const q = points.map(p => p.clone().project(cam)), xs = q.map(p => p.x), ys = q.map(p => p.y), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), e = Math.max(...ys);
-      if ((b - a < 1.97 && e - c < hi - lo) || dist > 110) return { yaw, tilt, dist, x, z, ox: (a + b) / 4 * w, oy: -((c + e) / 2 - (hi + lo) / 2) / 2 * h };
+      if ((b - a < 1.97 && e - c < hi - lo) || dist > 110) return { yaw, tilt, dist, x, z, h: 0, ox: (a + b) / 4 * w, oy: -((c + e) / 2 - (hi + lo) / 2) / 2 * h };
     }
   }
-  function setCam(v) { const c = Math.cos(v.tilt); cam.position.set(v.x + Math.sin(v.yaw) * c * v.dist, Math.sin(v.tilt) * v.dist, v.z + Math.cos(v.yaw) * c * v.dist); cam.lookAt(v.x, 0, v.z); cam.updateMatrixWorld(); }
+  function setCam(v) { const c = Math.cos(v.tilt), h = v.h || 0; cam.position.set(v.x + Math.sin(v.yaw) * c * v.dist, h + Math.sin(v.tilt) * v.dist, v.z + Math.cos(v.yaw) * c * v.dist); cam.lookAt(v.x, h, v.z); cam.updateMatrixWorld(); }
   function look() { // where the camera should be heading; frame() eases it there
     const out = mode === 'title' ? [] : s.g.flatMap((g, i) => { if (!g.z || g.t === 'g') return []; const p = bed(i); return [new T.Vector3(p.x + .2, Pieces.FLOOR, p.z + .55), new T.Vector3(p.x - 1.7, Pieces.FLOOR + .5, p.z - .3)]; }); // keep the sleepers on the floor in view
-    const g = aim(mode === 'title' ? stage.whole : [...stage.play, ...out]), lim = stage.w / 2;
+    const near = big() && view.zoom > .8, g = near ? aim(...closeUp()) : aim(mode === 'title' ? stage.whole : [...stage.play, ...out]), lim = stage.w / 2;
     if (mode !== 'title') {
-      g.dist /= view.zoom;
+      g.dist /= big() && !near ? clamp(view.zoom / .8, .7, 1) : view.zoom;
       if (view.zoom > 1.25 && !view.free) { const p = stage.pos(s.p); view.x = p.x - g.x; view.z = p.z - g.z; } // close up, the camera stays with David
       else if (view.zoom <= 1.25 && !view.free) view.x = view.z = 0;
       view.x = clamp(view.x, -lim, lim); view.z = clamp(view.z, -lim, lim); g.x += view.x; g.z += view.z;
     }
-    goal = g; if (!now || calm) now = { ...g }; ease3(1);
+    goal = g; if (!now || calm) now = { ...g }; if (!intro) ease3(1);
   }
   function ease3(k) { if (k < 1) for (const q in goal) now[q] += (goal[q] - now[q]) * k; setCam(now); scene.fog.near = now.dist * 1.15 + 3; scene.fog.far = now.dist * 1.7 + 24; cam.setViewOffset(innerWidth, innerHeight, now.ox, now.oy, innerWidth, innerHeight); cam.updateProjectionMatrix(); }
   const zoomTo = z => { view.zoom = clamp(z, .5, 2.8); };
@@ -459,7 +492,7 @@
     // If a phone can't keep up, draw a little less sharply, then without the glow, rather than stutter.
     if (time - last < 250 && mode === 'play') { slow = slow * .97 + (time - last) * .03; if (++since > 110 && slow > 25 && gear < 3) { gear++; since = 0; slow = 17; if (gear < 3) { R.setPixelRatio(Math.min(devicePixelRatio || 1, gear === 1 ? 1.6 : 1.25)); R.setSize(innerWidth, innerHeight, false); Pieces.px.value = R.domElement.height / 2 / Math.tan(Math.PI / 15); } } }
     for (const t of [...tweens]) { const k = Math.min(1, (time - t.t0) / t.dur); if (k < 0) continue; t.fn(k); if (k >= 1) { tweens.splice(tweens.indexOf(t), 1); t.end?.(); } }
-    if (goal && !calm) { ease3(Math.min(.999, 1 - Math.exp(-Math.min(.1, (time - last) / 1000) * 5.5))); } last = time;
+    if (intro && goal) playIntro(time); else if (goal && !calm) { ease3(Math.min(.999, 1 - Math.exp(-Math.min(.1, (time - last) / 1000) * (grip ? 9 : 3.4)))); } last = time;
     if (!calm) {
       const u = time / 1000;
       stage.live.forEach((o, i) => { if (o.userData.tick) return o.userData.tick(u); const f = 1 + Math.sin(u * 9 + i * 2) * .06 + Math.sin(u * 23 + i) * .05; if (o.userData.flame) o.userData.flame.scale.setScalar(f); o.userData.base ??= o.userData.light.intensity; o.userData.light.intensity = o.userData.base * f; });

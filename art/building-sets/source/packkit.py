@@ -8,9 +8,9 @@ for i,nm in enumerate(names):
     r=[]
     for me in(False,True): s=t[(tk==i)&(met==me)];r+=[c*3,len(s)*3];c+=len(s);T.append(s)
     R[nm]=r
-T=np.concatenate(T);lo=p.min(0);sp=np.ptp(p,axis=0).max();assert len(p)<65536
+T=np.concatenate(T);lo=p.min(0);sp=np.ptp(p,axis=0).max();BIG=len(p)>=65536
 def jpg(f,r,q): im=Image.open(f).convert('RGB').resize((r,r),Image.LANCZOS);o=io.BytesIO();im.save(o,'JPEG',quality=q,subsampling=0);return 'data:image/jpeg;base64,'+base64.b64encode(o.getvalue()).decode()
-D=dict(p=b(np.rint((p-lo)/sp*65535).astype('<u2')),lo=lo.tolist(),sp=float(sp),n=b(np.rint(n*127).astype('i1')),u=b(np.rint(u*65535).astype('<u2')),t=b(T.astype('<u2')),m=b(m.astype('u1')),parts=R,col=jpg(src+'_col.png',rc,q),nor=jpg(src+'_nor.png',rn,q-2))
+D=dict(p=b(np.rint((p-lo)/sp*65535).astype('<u2')),lo=lo.tolist(),sp=float(sp),n=b(np.rint(n*127).astype('i1')),u=b(np.rint(u*65535).astype('<u2')),t=b(T.astype('<u4' if BIG else '<u2')),**({'big':1} if BIG else {}),m=b(m.astype('u1')),parts=R,col=jpg(src+'_col.png',rc,q),nor=jpg(src+'_nor.png',rn,q-2))
 s='''// Test: the kit for every robed man (David's men, his brothers). One body with arms, cap, hair and beards to choose from, painted once; make() puts a man together and colours him. Made by hair/robes.py, bake.py and packkit.py.
 const %s = (() => {
   const T = THREE, D = %s, me = { ready: false }; let base = null, maps = null, going = null;

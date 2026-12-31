@@ -499,9 +499,9 @@ return g;
     const h = new T.Sprite(mats.haloV ||= new T.SpriteMaterial({ map: halo(), transparent: true, toneMapped: false, opacity: .22, blending: T.AdditiveBlending, depthWrite: false })); h.position.set(x, y + .1, z + .02); h.scale.setScalar(.8); g.add(f, i, h); return g; };
   const philPawn = t => t === 's' ? PhilRed.ready ? PhilRed.piece() : null : t === 'p' ? PhilGold.ready ? PhilGold.piece() : null : PhilViolet.ready ? litTorch() : null;
   const pawn = t => t === 't' && VioletGuard.ready ? litGuard() : t === 'p' && GoldGuard.ready ? GoldGuard.piece() : t === 's' && Soldier.ready ? Soldier.piece(pawnFoot('#c93345', 1.3)) : t === 'a' && GreenArcher.ready ? GreenArcher.piece() : null;
-  function guard(t, army) {
+  function guard(t, army, nth = 0) {
     if (t === 'g') return goliath(); { const p = army && (t === 's' || t === 'p' || t === 't') ? philPawn(t) : pawn(t); if (p) return p; } if (t === 'a' || army) return t === 'l' || t === 'b' ? guard(t) : philistine(t);
-    if (t === 'l' || t === 'b') { const g = group(base(t === 'l' ? '#e07a2c' : '#a06a44', true), at(t === 'l' ? lion() : bear(), 0, .1, 0, 0, t === 'l' ? .98 : 1)); g.scale.setScalar(1.2); return bake(group(g)); }
+    if (t === 'l' || t === 'b') { const g = group(base(t === 'l' ? '#e07a2c' : '#a06a44', true), at(t === 'l' ? lion(nth % 2) : bear(), 0, .1, 0, 0, t === 'l' ? .98 : 1)); g.scale.setScalar(1.2); return bake(group(g)); }
     const g = new T.Group(), dark = '#33211f', skin = { s: '#b97b57', p: '#c98f68', t: '#a56b4b' }[t];
     if (t === 's') { // planted like a wall: breastplate, big shield, upright spear
       const c = '#b8323f', d = '#8a2233';
@@ -719,7 +719,7 @@ return g;
     g.add(bake(kit)); const lamp = lampStand(); lamp.scale.setScalar(.7); const free = [.785, -.785, 2.356, -2.356].map(a => a + Math.PI).find(a => !open2.some(b => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < .6)) ?? 3.9; lamp.position.set(Math.sin(free) * .98, -.05, Math.cos(free) * .98); g.add(lamp); g.userData.lamp = lamp; return g;
   }
   // Playing pieces for the shepherd's chapter.
-  const lambPiece = i => { const c = ['#d2455a', '#2f8fae', '#e0912f'][i % 3]; const g = group(base(c), at(lamb(c), 0, .1, .02, 0, 1.12)); g.scale.setScalar(1.02); return bake(group(g)); };
+  const lambPiece = i => { const c = ['#d2455a', '#2f8fae', '#e0912f'][i % 3]; const g = group(base(c), at(lamb(c, i), 0, .1, .02, 0, 1.12)); g.scale.setScalar(1.02); return bake(group(g)); };
 
   function booth() { const g = group(); for (const x of [-.32, .32]) for (const z of [-.26, .26]) g.add(bar([x * 1.15, 0, z * 1.15], [x, .95, z], .035, .028, WOOD, 5)); g.add(block(.78, .05, .66, '#a9764f', 0, .5)); for (let i = 0; i < 6; i++) g.add(bar([-.45, .97 + (i % 2) * .025, -.36 + i * .145], [.45, .97 + (i % 2) * .025, -.36 + i * .145], .06, .06, i % 2 ? '#8fa35e' : '#a3ae68', 5)); for (let i = 0; i < 4; i++) g.add(bar([-.09, .1 + i * .12, .4 - i * .025], [.09, .1 + i * .12, .4 - i * .025], .014, .014, WOOD, 4)); g.add(bar([-.09, 0, .43], [-.09, .56, .31], .017, .017, WOOD, 4), bar([.09, 0, .43], [.09, .56, .31], .017, .017, WOOD, 4)); return g; }
   function well() { const g = group(...(LandKit.ready ? [at(LandKit.part('jug', { s: 1 }), .56, 0, .2, .6)] : []), loft([[0, .4, .4], [.27, .37, .37]], 10, '#b9a9a4', {}, .2), loft([[.27, .4, .4], [.34, .39, .39]], 10, '#d6c8bf'), loft([[.342, .28, .28], [.346, .28, .28]], 10, '#3f7f93')); for (const x of [-.34, .34]) g.add(bar([x, .2, 0], [x, .98, 0], .032, .028, WOOD, 5)); g.add(bar([-.4, .95, 0], [.4, .95, 0], .03, .03, WOOD, 5), bar([.05, .95, 0], [.05, .6, 0], .008, .008, LINEN, 3), loft([[.44, .07, .07, .05], [.6, .09, .09, .05]], 7, '#a9764f')); return g; }
@@ -813,7 +813,8 @@ return g;
   }
   const mirror = f => [f(-1), f(1)];
 
-  function donkey() { // a pack donkey on the road: halter, fringed blanket, two panniers and a bedroll
+  const donkey = pack => { if (!BeastKit.here) return donkey0(); const o = { s: .64 }, g = lit(BeastKit.part('donkey', { ...o, leaf: [1, 1, 3] }), 1.4, 1.36, 1.3); if (pack !== false) g.add(BeastKit.part('pack', o)); return g; }; // the donkey, loaded for the road unless told otherwise
+  function donkey0() { // a pack donkey on the road: halter, fringed blanket, two panniers and a bedroll
     const c = '#a0918f', dk = '#6b5c5e', pale = '#ece2d6', mane = '#3f3234', cream = '#d9ccc0', strap = '#7a3f28';
     const body = [[-.37, .53, .04, .04, .07], [-.335, .54, .095, .068, .12], [-.25, .55, .13, .085, .15], [-.13, .54, .14, .078, .165], [0, .53, .148, .074, .178], [.12, .535, .142, .082, .172], [.22, .55, .118, .09, .15], [.29, .56, .07, .06, .1]];
     const g = group(hide(body, 12, (j, a) => a > 2.35 ? pale : a > 1.9 ? cream : a < .28 ? dk : c),
@@ -857,7 +858,11 @@ return g;
   function fleece(list, tones, size, n, seed) {
     const q = rnd(seed), g = group(); list.forEach(([x, y, z, a, b, c, m = 1]) => { g.add(chunk(1, x, y, z, tones[0], a * .93, b * .93, c * .93)); const N1 = Math.round(n * m); for (let i = 0; i < N1; i++) { const v = 1 - 2 * (i + .5) / N1, w = i * 2.39996, h = Math.sqrt(1 - v * v), s = size * (.85 + q() * .4); g.add(chunk(s, x + Math.cos(w) * h * a, y + v * b, z + Math.sin(w) * h * c, tones[Math.floor(q() * tones.length)], 1.1, .85, 1.1, q() * 6)); } }); return g;
   }
-  function sheep({ ram = false, graze = false, wool = ['#f4ead8', '#fff6e6', '#e6d8c2', '#fbf0dc'], face = '#5a4640' } = {}) {
+  // Jorge's sheep: cream with a dark face, russet, and grey. The lambs wear the same three coats.
+  const COATS = [{ leaf: [1.16, 1.13, 1.04], cloth: [.17, .115, .10] }, { leaf: [.62, .25, .095], cloth: [1.15, 1.06, .96] }, { leaf: [.20, .215, .28], cloth: [1.15, 1.12, 1.08] }];
+  const wooly = o => BeastKit.part('sheep', { s: .85, ...COATS[o.ram ? 2 : o.wool ? 1 : 0] });
+  function sheep(o = {}) { return BeastKit.here ? group(wooly(o)) : sheep0(o); }
+  function sheep0({ ram = false, graze = false, wool = ['#f4ead8', '#fff6e6', '#e6d8c2', '#fbf0dc'], face = '#5a4640' } = {}) {
     const dk = '#3d2f2e', lit = shade(face, 1.25), g = group(fleece([[0, .44, -.03, .165, .155, .235], [0, .5, .15, .115, .12, .1, .42]], wool, .055, 74, 21));
     for (const s of [-1, 1]) for (const z of [.12, -.17]) g.add(leg([[.36, .036, .045, s * .078, z, face], [.22, .024, .028, s * .078, z, face], [.17, .027, .031, s * .078, z + .004, lit], [.07, .02, .022, s * .078, z, face], [.04, .026, .03, s * .078, z + .004, dk], [0, .029, .037, s * .078, z + .01, dk]], 6));
     const H = group(hide([[-.06, .035, .034, .03, .035], [-.02, .035, .056, .042, .052], [.04, .018, .058, .042, .06], [.1, -.02, .046, .036, .046], [.15, -.055, .038, .03, .034], [.175, -.072, .024, .018, .022]], 8, (j, a) => j > 3 ? lit : a < .5 ? lit : face), ...mirror(s => ear(s * .05, .045, -.015, .115, .036, face, '#c98f82', { lean: 1.5, back: .1, droop: 1.15 })), fleece([[0, .072, -.03, .05, .034, .045]], wool, .03, 14, 8));
@@ -865,7 +870,9 @@ return g;
     H.position.set(0, graze ? .19 : .6, graze ? .33 : .26); H.rotation.x = graze ? .75 : .12; if (graze) g.add(...fleece([[0, .36, .255, .068, .1, .07]], wool, .042, 18, 12).children.slice()); else g.add(...fleece([[0, .555, .205, .075, .085, .07]], wool, .042, 18, 12).children.slice());
     g.add(H, leg([[.5, .03, .03, 0, -.27, wool[2]], [.42, .034, .034, 0, -.29, wool[0]], [.35, .012, .012, 0, -.285, wool[2]]], 6)); return g;
   }
-  function lamb(ribbon = '#d2455a') { // small, leggy and white, with a bell on a ribbon
+  function lamb(ribbon = '#d2455a', coat = 0) {
+    if (!BeastKit.here) return lamb0(ribbon); const g = group(BeastKit.part('lamb', { s: .82, ...COATS[coat % 3] })), rib = loft([[-.02, .118, .112], [.02, .112, .106]], 11, ribbon, {}, .04); rib.position.set(0, .435, .085); rib.rotation.x = .62; g.add(rib, chunk(.034, 0, .375, .205, '#f0bd5e', 1, 1.1, 1), chunk(.012, 0, .34, .21, '#6b4c44')); return g; }
+  function lamb0(ribbon = '#d2455a') { // small, leggy and white, with a bell on a ribbon
     const wool = ['#fffaf0', '#fff3e0', '#f1e6d4', '#ffffff'], face = '#f3ddc8', dk = '#6b4c44', g = group(fleece([[0, .36, -.03, .122, .118, .172], [0, .43, .095, .078, .085, .066, .35]], wool, .044, 62, 33));
     for (const s of [-1, 1]) for (const z of [.085, -.125]) g.add(leg([[.3, .03, .036, s * .062, z, face], [.18, .02, .023, s * .062, z, face], [.14, .024, .027, s * .062, z + .003, '#fff0de'], [.055, .017, .019, s * .062, z, face], [.034, .022, .026, s * .062, z + .004, dk], [0, .025, .033, s * .062, z + .01, dk]], 6));
     const H = group(hide([[-.075, .005, .04, .036, .042], [-.035, .01, .07, .056, .064], [.022, -.006, .073, .054, .07], [.075, -.034, .054, .042, .052], [.112, -.054, .042, .032, .036], [.13, -.064, .022, .016, .02]], 9, (j, a) => j > 3 ? '#e7b9a8' : a > 2.5 ? '#fff0de' : face), ...mirror(s => ear(s * .06, .022, -.04, .15, .05, face, '#e9a596', { lean: 1.5, back: .15, droop: 1.1 })), fleece([[0, .06, -.045, .058, .038, .05]], wool, .033, 15, 9)); H.position.set(0, .565, .165); H.scale.setScalar(1.12);
@@ -888,7 +895,8 @@ return g;
       g.add(ear(s * .083, .098, -.012, .062, .06, c, dk, { lean: .62, back: .05 })); for (const [x, y, z] of [[.047, -.016, .137], [.054, -.028, .131], [.043, -.036, .14]]) g.add(chunk(.0045, x * s, y, z, dk)); }
     g.add(eye.done(0), leg([[-.098, .026, .02, 0, .1, pale], [-.125, .02, .016, 0, .096, pale], [-.15, .004, .004, 0, .088, pale]], 6)); return g;
   }
-  function lion() { // stalking: shoulders up, head low, one paw reaching
+  const lion = she => { if (!BeastKit.here) return lion0(); const g = BeastKit.part(she ? 'lioness' : 'lion', { s: .80, leaf: [1, 1, 4] }); g.children[0].material[0].color.setRGB(1.42, 1.3, 1.14); return g; }; // the seated lion, and his lioness
+  function lion0() { // stalking: shoulders up, head low, one paw reaching
     const c = '#d99a4c', lt = '#e8b46a', pale = '#f5ddb0', dk = '#7a3d1d', m0 = ['#8a431c', '#9d5222', '#74351a'], m1 = ['#b5652a', '#a3561f', '#c47732'];
     const g = group(hide([[-.41, .44, .035, .04, .05], [-.375, .455, .085, .07, .1], [-.28, .465, .118, .08, .135], [-.15, .445, .108, .068, .115], [0, .44, .118, .07, .135], [.12, .455, .13, .1, .155], [.21, .45, .118, .095, .14], [.28, .44, .07, .06, .09]], 12, (j, a) => a > 2.45 ? pale : a < .5 ? lt : c),
       hide([[.16, .47, .11, .1, .12], [.27, .485, .1, .09, .1], [.34, .485, .09, .08, .085]], 9, () => m0[0]));
@@ -899,7 +907,9 @@ return g;
     const H = lionHead(c, lt, pale, dk); H.position.set(0, .53, .375); H.scale.setScalar(1.2); H.rotation.x = .06; g.add(H);
     g.add(shaft([[0, .48, -.39], [0, .4, -.48], [0, .3, -.53], [0, .27, -.6], [0, .33, -.67], [0, .42, -.68]], .026, .014, c, 6), ruff([[0, 0, .012, .012, .11, m0, 6], [.05, 0, .014, .014, .12, m0, 6]], 4)); const tuftEnd = g.children.at(-1); tuftEnd.position.set(0, .45, -.68); tuftEnd.rotation.x = Math.PI / 2; return g;
   }
-  function bear() { // a Syrian bear: heavy shoulders, tawny back, broad paws
+  const lit = (g, r, v, b) => { g.children[0].material[0].color.setRGB(r, v, b); return g; };
+  const bear = () => BeastKit.here ? lit(BeastKit.part('bear', { s: .80, leaf: [1, 1, 2] }), 1.5, 1.42, 1.34) : bear0(); // the seated bear
+  function bear0() { // a Syrian bear: heavy shoulders, tawny back, broad paws
     const c = '#6e4a34', lt = '#8d6446', back = '#a67c56', dk = '#3d2820', sn = '#c79d72';
     const g = group(hide([[-.38, .42, .06, .06, .08], [-.345, .44, .14, .1, .16], [-.24, .46, .185, .125, .22], [-.08, .46, .19, .12, .235], [.06, .48, .188, .15, .235], [.16, .49, .17, .16, .22], [.25, .48, .12, .11, .16], [.3, .47, .07, .07, .1]], 12, (j, a) => a < .55 ? back : a < 1.05 ? lt : a > 2.6 ? dk : c, .11),
       hide([[.18, .5, .13, .12, .15], [.28, .51, .115, .1, .125], [.35, .5, .095, .08, .1]], 9, (j, a) => a < .6 ? back : lt, .1));
@@ -959,7 +969,9 @@ return g;
     const X = x => (x - (B.W - 1) / 2) * S, Z = y => (y - (B.H - 1) / 2) * S;
     // A square board. The paths sit towards the front; the scenery fills the back and the sides.
     // A board with a plan is built from the palace set (palacekit.js): its edges fall on whole squares, and the places lie at the height of the piece under them.
-    const PLAN = L.plan && PalaceKit.ready ? L.plan : null, laid = PLAN ? PLAN.lay.map(([n, x, z, t = 0, o = {}]) => PalaceKit.lay(n, x, z, t, PLAN.dry ? { ...o, dry: true } : o)) : [], lift = {}; laid.forEach(o => PalaceKit.path(o).forEach(([x, y, h]) => { const k = Math.round(x * 2) / 2 + ',' + Math.round(y * 2) / 2; if (h) lift[k] = h; }));
+    const PLAN = L.plan && PalaceKit.ready ? L.plan : null, laid = PLAN ? PLAN.lay.map(([n, x, z, t = 0, o = {}]) => PalaceKit.lay(n, x, z, t, PLAN.sand ? { sand: true, ...o } : PLAN.dry ? { ...o, dry: true } : o)) : [], lift = {};
+    if (PLAN?.auto) { const taken = laid.flatMap(o => { const [n, x, z, t, q] = o.userData.at, [a, b] = PalaceKit.foot(n, q), [w, d] = t % 2 ? [b, a] : [a, b]; return w && d ? [[x, z, x + w, z + d]] : []; }), s = PLAN.sand ? { sand: true } : PLAN.dry ? { dry: true } : {}; B.nodes.forEach((n, i) => { if (taken.some(([x, z, X1, Z1]) => n.x >= x && n.x < X1 && n.y >= z && n.y < Z1)) return; const to = 'nesw'.split('').filter((c, k) => { const [a, b] = [[0, -1], [1, 0], [0, 1], [-1, 0]][k]; return n.n.some(m => m !== null && m !== undefined && B.nodes[m] && Math.sign(B.nodes[m].x - n.x) === a && Math.sign(B.nodes[m].y - n.y) === b); }).join(''); laid.push(PalaceKit.lay((PLAN.tiles || {})[n.x + ',' + n.y] || PLAN.auto, n.x, n.y, 0, { ...s, to })); }); }
+    laid.forEach(o => PalaceKit.path(o).forEach(([x, y, h]) => { const k = Math.round(x * 2) / 2 + ',' + Math.round(y * 2) / 2; if (h) lift[k] = h; }));
     const ROOM = !PLAN && L.land === 'palace' && RoomKit.ready; // indoors: a paved floor inside Saul's walls
     const M = .78, w0 = (B.W - 1) * S + M * 2, d0 = (B.H - 1) * S + M * 2, w = PLAN ? B.W * S + .36 : Math.max(w0, d0 + 1.45), d = w, zc = PLAN ? 0 : d0 / 2 - d / 2, BACK = d - d0;
     const PLANT = new Set(['cedar', 'olive', 'acacia', 'palm', 'cypress', 'grove', 'oasis', 'thorn', 'shrub', 'tuft', 'flowers', 'reeds', 'banner', 'barley', 'poppies', 'terebinth']), put = (o, x, y, z, ry = 0, s = 1) => { (o.userData.plant ? flora : deco).add(at(o, x, y + rise(x, z) - (rise(x, z) ? .025 : 0), z, ry + o.rotation.y, s)); return o; };
@@ -973,7 +985,7 @@ return g;
       for (const o of laid) if (o.userData.hole) { const [n, x, z, t, q] = o.userData.at, f = PalaceKit.foot(n, q), [a, b] = t % 2 ? [f[1], f[0]] : f; for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) open.add((x + i) + ',' + (z + j)); } // the piece brings its own floor
       for (let j = 0; j < B.H; j++) for (let i = 0; i < B.W; i++) { if (lift[i + ',' + j] < 0 || open.has(i + ',' + j)) continue; const x = i * S - e, z = j * S - e; q3(x, x + S, z, z + S, 0); if (PLAN.hills) continue; for (let a = 0; a < 3; a++) { const cut = .38 + r() * .24; for (const [u, v] of [[0, cut], [cut, 1]]) q3(x + u * S, x + v * S, z + a * S / 3, z + (a + 1) * S / 3, .006 + r() * .006, TONE[Math.floor(r() * 5)]); } }
       for (const [x0, x1, z0, z1] of [[A, -A, A, -e], [A, -A, e, -A], [A, -e, -e, e], [e, -A, -e, e]]) q3(x0, x1, z0, z1, 0);
-      const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(base, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(base.filter((_, i) => i % 3 !== 1), 2)); G.computeVertexNormals(); g.add(mesh(G, PLAN.hills ? velvet(PLAN.dry ? '#b98f58' : K.top, K.sheen) : velvet('#6d4e37', K.sheen))); const F = out3.done(.07); F.traverse(o => { o.castShadow = false; }); g.add(F);
+      const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(base, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(base.filter((_, i) => i % 3 !== 1), 2)); G.computeVertexNormals(); g.add(mesh(G, PLAN.hills ? velvet(PLAN.sand ? '#d39a4c' : PLAN.dry ? '#b98f58' : K.top, K.sheen) : velvet('#6d4e37', K.sheen))); const F = out3.done(.07); F.traverse(o => { o.castShadow = false; }); g.add(F);
       const O = new T.Group(); O.position.set(-e, 0, -e); laid.forEach(o => O.add(o)); if (PLAN.ring) O.add(PalaceKit.ring(B.W, B.H, PLAN.ring, { paint: true })); g.add(O); out0.laid = laid;
     } else { const n = Math.round(w / (L.brook ? .2 : .34)), P = [], U = [], V2 = (i, j) => { const x = -w / 2 + w * i / n, z = zc - w / 2 + w * j / n; return [x, rise(x, z), z]; };
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const A = V2(i, j), B2 = V2(i, j + 1), C = V2(i + 1, j + 1), D = V2(i + 1, j); for (const q of (i + j) % 2 ? [A, B2, C, A, C, D] : [A, B2, D, B2, C, D]) { P.push(...q); U.push(q[0], q[2]); } }
@@ -995,7 +1007,8 @@ return g;
     }
 
     // The path: round limestone stops with a carved ring, joined by worn slabs.
-    const pos = i => new T.Vector3(X(B.nodes[i].x), lift[B.nodes[i].x + ',' + B.nodes[i].y] || 0, Z(B.nodes[i].y)), out = out0, road = new T.Group(), lime = '#eedcba', q0 = rnd(idx * 31 + 5);
+    const over = PLAN?.village || PLAN?.frontier ? .075 : PLAN?.wild ? .05 : 0; // ground tiles and paths have a little thickness: stops and figures stand on top
+    const pos = i => new T.Vector3(X(B.nodes[i].x), (lift[B.nodes[i].x + ',' + B.nodes[i].y] || 0) + over, Z(B.nodes[i].y)), out = out0, road = new T.Group(), lime = '#eedcba', q0 = rnd(idx * 31 + 5);
     B.nodes.forEach((n, i) => {
       const p = pos(i), c = shade(lime, .97 + q0() * .06), stop = loft([[-.01, .425, .425], [.03, .425, .425], [.05, .402, .402], [.05, .352, .352], [.04, .344, .344], [.04, .322, .322], [.05, .314, .314]], 56, c, {}, 0), groove = loft([[.0405, .345, .345], [.0408, .321, .321]], 56, '#b99a72', {}, 0);
       for (const o of [stop, groove]) { o.position.set(p.x, p.y, p.z); road.add(o); }
@@ -1004,7 +1017,7 @@ return g;
         for (const w0 of cuts) { const w = w0 / sum * (S - .84), m = at0 + w / 2, d = .2 + (q0() - .5) * .035, o = facets(new T.BoxGeometry(across ? w - .022 : d, .05, across ? d : w - .022), shade(lime, .9 + q0() * .12), {}, .015); at0 += w; o.position.set(across ? p.x + m : p.x + (q0() - .5) * .02, p.y + .012 + q0() * .006, across ? p.z + (q0() - .5) * .02 : p.z + m); o.rotation.y = (q0() - .5) * .07; road.add(o); }
       }
     });
-    g.add(bake(road));
+    { const f = B.start >= 0 ? pos(B.start) : new T.Vector3(); road.children.sort((a, b) => a.position.distanceToSquared(f) - b.position.distanceToSquared(f)); const r = bake(road); g.add(r); out.road = []; r.traverse(o => { if (o.isMesh) out.road.push(o); }); } // laid in order from David outward, so the game can draw the path at the start
     B.nodes.forEach((n, i) => {
       let o; const p = pos(i);
       if (n.k === 'b') o = L.land === 'barley' ? barleyRing() : thicket(K);
@@ -1019,7 +1032,7 @@ return g;
         if (L.fold) { o = fold(K, n.n); out.exit = o.userData.lamp; live.push(out.exit); }
         else {
           // Free sides of the circle, best first: no path leaving that way, no stop or tent there, and behind the circle rather than in front of it.
-          const at2 = (x, y) => B.nodes.some(m => m.x === x && m.y === y), prop = (x, y) => B.props.some(m => m.x === x && m.y === y), sides = [[0, -1], [-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1], [0, 1]].map(([dx, dy], q) => { const diag = dx && dy, d = dy === -1 ? 0 : dx === 1 ? 1 : dy === 1 ? 2 : 3; if (!diag && n.n[d] >= 0) return null; let v = q * .5; if (at2(n.x + dx, n.y + dy)) v += diag ? .4 : 3; if (prop(n.x + dx, n.y + dy)) v += diag ? 1 : 4; if (diag) v += (n.n[dy < 0 ? 0 : 2] >= 0 ? .8 : 0) + (n.n[dx < 0 ? 3 : 1] >= 0 ? .8 : 0); if (L.brook && dy < 0 && n.y === 0) v += 1.2; if (PLAN && (n.x + dx < 0 || n.x + dx >= B.W || n.y + dy < 0 || n.y + dy >= B.H || (lift[(n.x + dx) + ',' + (n.y + dy)] || 0) !== p.y)) return null; return { v, x: dx / Math.hypot(dx, dy), z: dy / Math.hypot(dx, dy) }; }).filter(Boolean).sort((a, b) => a.v - b.v);
+          const at2 = (x, y) => B.nodes.some(m => m.x === x && m.y === y), prop = (x, y) => B.props.some(m => m.x === x && m.y === y), sides = [[0, -1], [-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1], [0, 1]].map(([dx, dy], q) => { const diag = dx && dy, d = dy === -1 ? 0 : dx === 1 ? 1 : dy === 1 ? 2 : 3; if (!diag && n.n[d] >= 0) return null; let v = q * .5; if (at2(n.x + dx, n.y + dy)) v += diag ? .4 : 3; if (prop(n.x + dx, n.y + dy)) v += diag ? 1 : 4; if (diag) v += (n.n[dy < 0 ? 0 : 2] >= 0 ? .8 : 0) + (n.n[dx < 0 ? 3 : 1] >= 0 ? .8 : 0); if (L.brook && dy < 0 && n.y === 0) v += 1.2; if (PLAN && (n.x + dx < 0 || n.x + dx >= B.W || n.y + dy < 0 || n.y + dy >= B.H || (lift[(n.x + dx) + ',' + (n.y + dy)] || 0) + over !== p.y)) return null; return { v, x: dx / Math.hypot(dx, dy), z: dy / Math.hypot(dx, dy) }; }).filter(Boolean).sort((a, b) => a.v - b.v); if (!sides.length) sides.push({ v: 9, x: -.70, z: -.70 }); // on a narrow height the lamp stands in the corner of its own square
           const who = L.king ? 'king' : L.meet, spots = out.spots = []; let used = null;
           if (HOST[who]) { const [f, d] = HOST[who](); used = sides[0]; f.position.set(p.x + used.x * d, .0, p.z + used.z * d); f.rotation.y = who === 'king' ? (Math.abs(used.x) > .9 ? 0 : used.x * .3) : who === 'gate' ? 0 : Math.atan2(-used.x, -used.z) * (used.z > 0 ? 1 : .75); g.add(f); out.host = f; spots.push([f.position.x, f.position.z, who === 'king' || who === 'brothers' || who === 'gate' ? 1.25 : .95]); if (who === 'king') spots.push([f.position.x + .1, f.position.z - .75, 1.25]); if (f.userData.light) live.push(f); }
           const sp = used ? sides.find(q => q.x * used.x + q.z * used.z < .3) || sides.at(-1) : sides[0], lamp = lampStand(), ls = used ? .62 : .95, ld = used ? .82 : PLAN ? .86 : .92; lamp.scale.setScalar(ls); lamp.position.set(p.x + sp.x * ld, p.y, p.z + sp.z * ld); g.add(lamp); live.push(lamp); out.exit = lamp; spots.push([lamp.position.x, lamp.position.z, .6]);
@@ -1223,5 +1236,5 @@ return g;
   const taller = (g, f, foot = .125) => { if (f === 1) return g; g.updateMatrixWorld(true); const into = new T.Matrix4().copy(g.matrixWorld).invert(), m = new T.Matrix4(), back = new T.Matrix4(), v = new T.Vector3(), wide = Math.pow(f, .55);
     g.traverse(o => { if (!o.isMesh) return; m.multiplyMatrices(into, o.matrixWorld); back.copy(m).invert(); const G = o.geometry = o.geometry.clone(), p = G.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); if (v.y > foot) { v.y = foot + (v.y - foot) * f; const w = 1 + (wide - 1) * Math.min(1, (v.y - foot) / .25); v.x *= w; v.z *= w; } v.applyMatrix4(back); p.setXYZ(i, v.x, v.y, v.z); } p.needsUpdate = true; G.computeVertexNormals(); G.computeBoundingSphere(); G.computeBoundingBox(); }); return g; };
   const grown = (name, story, f) => (...a) => taller(story(...a), typeof f === 'function' ? f(...a) : f);
-  return { thin, companion: (k, i) => { if (k === 'men' && RobeKit.ready) return RobeKit.man(i); return grown('companion', companion, q => q === 'men' ? 1.22 : 1)(k, i); }, samuel: () => SamuelKit.ready ? samuel() : grown('samuel', samuel, 1.13)(), michal: () => MichalKit.ready ? michal() : grown('michal', michal, 1.15)(), brother: (...a) => RobeKit.ready ? brother(...a) : grown('brother', brother, 1.18)(...a), throne: throne, philistine, goliath: goliath, harp, loaves, gift, armourStand, den, gate, boat, court, terebinth, standard, rug, lambPiece: lambPiece, donkey, ibex, sheep, lamb, lion, bear, board, floor, motes, dustPool, px, FLOOR, pebble, rnd, david: (...a) => KingDavid.piece(...a) || david(...a), guard: (t, army) => (army && (t === 's' || t === 'p' || t === 't') ? null : pawn(t)) || (army && t !== 'g' && t !== 'l' && t !== 'b' ? grown('guard', guard, 1.22) : guard)(t, army), king: king, spear, mesh, mat, glow, ball, S };
+  return { thin, companion: (k, i) => { if (k === 'men' && RobeKit.ready) return RobeKit.man(i); return grown('companion', companion, q => q === 'men' ? 1.22 : 1)(k, i); }, samuel: () => SamuelKit.ready ? samuel() : grown('samuel', samuel, 1.13)(), michal: () => MichalKit.ready ? michal() : grown('michal', michal, 1.15)(), brother: (...a) => RobeKit.ready ? brother(...a) : grown('brother', brother, 1.18)(...a), throne: throne, philistine, goliath: goliath, harp, loaves, gift, armourStand, den, gate, boat, court, terebinth, standard, rug, lambPiece: lambPiece, donkey, ibex, sheep, lamb, lion, bear, board, floor, motes, dustPool, px, FLOOR, pebble, rnd, david: (...a) => KingDavid.piece(...a) || david(...a), guard: (t, army, nth) => (army && (t === 's' || t === 'p' || t === 't') ? null : pawn(t)) || (army && t !== 'g' && t !== 'l' && t !== 'b' ? grown('guard', guard, 1.22) : guard)(t, army, nth), king: king, spear, mesh, mat, glow, ball, S };
 })();

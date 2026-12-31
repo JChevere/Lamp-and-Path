@@ -36,6 +36,7 @@ This repository is the one true copy. Work on a branch or send files to Jorge; d
 | `pieces.js` | Story figures, boards and scenery |
 | `soldier.js`, `violet.js`, `goldguard.js`, `greenarcher.js`, `phil*.js`, `saulbody.js`, `davids.js`, `goliath.js`, `young.js`, `grown.js`, `king.js`, `robekit.js`, `saulkit.js`, `samuelkit.js`, `michalkit.js` | The full-body carved characters. See `art/whole-characters/README.md` |
 | `cast.js`, `carved/` | The shapes and pictures of the carved characters, one file each, fetched only when a level needs them. `art/whole-characters/source/slim.py` writes them from a packed character |
+| `landkit.js`, `roomkit.js`, `palacekit.js`, `hillset.js`, `wildset.js`, `villageset.js`, `frontierset.js`, `beastkit.js` | Scenery sets and animals. See `art/building-sets/README.md` |
 | `light.js` | Light beams, reflections and soft shade |
 | `cards.js` | Card art and words |
 | `lens.js` | The glow of flames |
@@ -77,3 +78,11 @@ Guard colours tell the player how each guard behaves, so keep them: **red** stan
 
 - `node carve/check-levels.js` confirms every level can be solved.
 - Play the levels you touched. After adding a character to a level, check that `Cast.of` in `cast.js` brings it.
+
+## When a character is approved
+
+`art/archer-full-draw/` is the first one done this way.
+
+1. The full master is kept, never edited: every part separate, every carved point, every pose, and the script that carves him.
+2. The game gets a copy locked in the approved pose.
+3. A lighter copy may replace it only if nobody can see the difference.

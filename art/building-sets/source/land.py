@@ -203,7 +203,7 @@ def build(P,key):
     for k,(n,o) in enumerate(P):
         o=[(UN(m) if hasattr(m,'num_tri') else m,t) for m,t in o]
         for m,t in o:
-            if m.volume<0: m.invert()
+            if m.is_watertight and m.volume<0: m.invert()
         b=np.array([m.bounds for m,_ in o]);print(n,'pieces',len(o),'tris',sum(len(m.faces) for m,_ in o),b[:,0].min(0).round(1),b[:,1].max(0).round(1),'open',[t for m,t in o if not m.is_watertight])
         f=[(np.asarray(m.vertices),np.asarray(m.faces),t) for m,t in o];O['whole_'+n]=f;K+=[(V+[STEPL*k,0,0],F,t) for V,F,t in f]
     O[key]=K;pickle.dump(O,open('helm4.pkl','wb'))

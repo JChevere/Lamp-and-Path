@@ -8,6 +8,10 @@ Carved from Jorge's sheets. Pictures of everything are in `pictures/`; the scrip
 | `roomkit.js`, `carved/roomkit.js` | The Music Chamber of Saul's house |
 | `palacekit.js`, `carved/palacebricks.js` | Pieces 1-72, stacked from 42 carved bricks |
 | `hillset.js`, `carved/hillbricks.js` | Pieces 73-90, in a green and a dry season |
+| `wildset.js`, `carved/wildbricks.js` | The wilderness set |
+| `villageset.js`, `carved/villagebricks.js` | The village and harvest set |
+| `frontierset.js`, `carved/frontierbricks.js` | Caves, springs, garrison and strongholds |
+| `beastkit.js`, `carved/beastkit.js` | Lions, bears, donkey, sheep and lamb, without eyes (`source/beasts4.py`) |
 
 Each file in `carved/` is fetched only by a level that needs it.
 

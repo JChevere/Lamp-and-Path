@@ -7,13 +7,21 @@ PAL='palace' in __import__('sys').argv
 if PAL: import palace;N=','.join(n for n,_ in palace.parts3())
 NAT='nature' in __import__('sys').argv
 if NAT: import nature;N=','.join(n for n,_ in nature.parts4())
-V,F_,DIR=('HillBricks','hillbricks','/tmp/nature') if NAT else ('PalaceBricks','palacebricks','/tmp/palace') if PAL else ('RoomKit','roomkit','/tmp/room') if ROOM else ('LandKit','landkit','/tmp/land')
+WLD='wild' in __import__('sys').argv
+if WLD: import wild;N=','.join(n for n,_ in wild.parts5())
+VLG='village' in __import__('sys').argv
+if VLG: import village;N=','.join(n for n,_ in village.parts6())
+BST='beasts' in __import__('sys').argv
+if BST: import beasts4 as beasts;N=','.join(n for n,_ in beasts.parts8())
+FRO='frontier' in __import__('sys').argv
+if FRO: import frontier;N=','.join(n for n,_ in frontier.parts7())
+V,F_,DIR=('BeastKit','beastkit','/tmp/beasts') if BST else ('FrontierBricks','frontierbricks','/tmp/frontier') if FRO else ('VillageBricks','villagebricks','/tmp/village') if VLG else ('WildBricks','wildbricks','/tmp/wild') if WLD else ('HillBricks','hillbricks','/tmp/nature') if NAT else ('PalaceBricks','palacebricks','/tmp/palace') if PAL else ('RoomKit','roomkit','/tmp/room') if ROOM else ('LandKit','landkit','/tmp/land')
 subprocess.run(['python3','packkit.py',DIR,'../../../../tmp/heavy/'+F_+'.js',V,'2048','1024','90','90',N],check=True)
 s=open('/tmp/heavy/'+F_+'.js').read();i=s.index('const '+V);j=s.index("  // parts: names from D.parts.") if "  // parts: names from D.parts." in s else None
 a=s.index("maps = { map, normalMap");a=s.index("\n  })();\n",a)+len("\n  })();\n")
 code='''  // Every tree, tent and house on every board shares these shapes. leaf, cloth: how much lighter or darker than the carved colour.
   me.wind = { value: 0 }; const geos = {}, mats = {};
-  const geo = name => geos[name] ||= (() => { const g = new T.BufferGeometry(), r = D.parts[name], I = [...base.index.subarray(r[0], r[0] + r[1]), ...base.index.subarray(r[2], r[2] + r[3])]; for (const a of ['position', 'normal', 'uv', 'zone']) g.setAttribute(a, base[a]); g.setIndex(new T.BufferAttribute(Uint16Array.from(I), 1)); g.addGroup(0, r[1], 0); if (r[3]) g.addGroup(r[1], r[3], 1);
+  const geo = name => geos[name] ||= (() => { const g = new T.BufferGeometry(), r = D.parts[name], I = [...base.index.subarray(r[0], r[0] + r[1]), ...base.index.subarray(r[2], r[2] + r[3])]; for (const a of ['position', 'normal', 'uv', 'zone']) g.setAttribute(a, base[a]); g.setIndex(new T.BufferAttribute(base.index.constructor.from(I), 1)); g.addGroup(0, r[1], 0); if (r[3]) g.addGroup(r[1], r[3], 1);
     const p = base.position, b = new T.Box3(), v = new T.Vector3(); for (const i of I) b.expandByPoint(v.fromBufferAttribute(p, i)); g.boundingBox = b; g.boundingSphere = b.getBoundingSphere(new T.Sphere()); g.dispose = () => {}; return g; })();
   const wood = (leaf, cloth, sway) => mats[leaf + '|' + cloth + sway] ||= (() => { const m = new T.MeshStandardMaterial({ ...maps, roughness: .78, envMapIntensity: 1.1 });
     m.onBeforeCompile = s => { s.uniforms.uLeaf = { value: new T.Vector3(...leaf) }; s.uniforms.uCloth = { value: new T.Vector3(...cloth) }; s.uniforms.wind = me.wind;
@@ -26,5 +34,7 @@ code='''  // Every tree, tent and house on every board shares these shapes. leaf
 })();
 '''
 s=("// The room kit: walls, beams and furniture of Saul's house, carved from Jorge's sheet. Made by hair/room.py, bake.py, packland.py and slim.py.\n" if ROOM else "// The land kit: trees, rocks, tent and house, carved from Jorge's sheets and painted in one picture. Made by hair/land.py, bake.py, packland.py and slim.py.\n")+s[i:a]+code
+if BST: s="// The lions, bears, donkey, sheep and lamb, carved from the sheets. Made by hair/beasts4.py, bake.py, packland.py and slim.py.\n"+s[s.index("\n")+1:]
+s=s.replace('index: new Uint16Array(bytes(D.t).buffer)','index: new (D.big ? Uint32Array : Uint16Array)(bytes(D.t).buffer)')
 open('/tmp/heavy/'+F_+'.js','w').write(s)
 subprocess.run(['python3','slim.py','/tmp/heavy','../try',F_],check=True)
